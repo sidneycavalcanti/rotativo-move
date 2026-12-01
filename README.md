@@ -4,6 +4,7 @@ Tela de NOC para TVs e monitores. A tela é dividida em até 4 áreas, e cada á
 
 - **Sem dependências:** o servidor usa só o módulo `http` do Node, e o front-end é um único `public/index.html`.
 - **Privado por navegador:** links, configuração (`localStorage`) e imagens/vídeos (IndexedDB) ficam só no navegador de quem cadastrou. O servidor só entrega a página e não guarda nada: outra pessoa, ou outro navegador, abre o painel vazio. Uma instância pública pode ser usada por várias pessoas sem que uma veja os dados da outra.
+- **Sincronizar TVs (opcional):** várias TVs ou navegadores numa mesma sala recebem cada alteração na hora. A configuração é cifrada no navegador antes de sair, e o servidor só repassa dados embaralhados, sem a chave (zero-knowledge). Veja [Sincronizar TVs](#sincronizar-tvs-salas).
 - **Levar para a TV:** use **Importar / Exportar** (arquivo YAML ou JSON). Imagens e vídeos não vão no arquivo: envie de novo no navegador da TV.
 - **Retomada automática:** se a última tela foi a de exibição, ao reabrir naquele navegador os links já estão rodando.
 - **Limpar os dados do navegador** (ou janela anônima) apaga a configuração: guarde um backup pelo **Importar / Exportar**.
@@ -160,8 +161,30 @@ Sistemas na mesma rede e com HTTPS próprio costumam manter o login feito uma ve
 |---|---|
 | `GET /api/info` | `{"cafe": "...", "pix": "..."}`: botão "Me pague um café" (vem do `.env`) |
 | `GET /health` | `{"ok": true}` |
+| `GET /tv` | a mesma página; o link da TV é `/tv#<sala>` |
+| `GET /api/sala/<id>` | SSE: entrega o blob cifrado atual da sala e cada alteração |
+| `PUT /api/sala/<id>` | grava o blob cifrado (até 1 MB) e repassa para quem está ouvindo |
+| `PUT` / `GET /api/pin/<id>` | convite do PIN (blob cifrado, vale 5 min) |
 
-Não há API de configuração nem de mídia: o servidor não recebe nem guarda dados de quem usa.
+Não há API de configuração em texto claro nem de mídia. As rotas de sala só aceitam blobs cifrados (`<iv>.<dados>` em base64url) e guardam tudo em memória.
+
+## Sincronizar TVs (salas)
+
+Clique em **Sincronizar** → **Criar sala com a configuração atual**. Para levar a sala a outro navegador, há dois jeitos:
+
+- **Link da TV** (`https://seu-painel/tv#…`): abra em qualquer navegador. Ele entra na sala e já começa a exibição. Bom para deixar salvo na TV.
+- **PIN de 6 dígitos:** clique em **Gerar PIN** e digite o número em **Sincronizar → Entrar na sala** no outro navegador. Vale 5 minutos.
+
+Quem entra recebe a configuração da sala. Depois disso, cada **Salvar** num navegador chega aos outros em menos de 1 segundo. O modo (configuração ou exibição) continua próprio de cada tela. Se dois navegadores salvarem ao mesmo tempo, fica o último. Imagens e vídeos enviados (`midia/…`) não vão junto, porque o arquivo fica no navegador de quem enviou: envie o mesmo arquivo em cada TV ou use um link http.
+
+**Como fica a privacidade (zero-knowledge):**
+
+- Cada sala tem um id aleatório, que é o endereço no servidor, e uma chave AES-256 aleatória, que nunca sai do navegador. No link, a chave vai depois do `#`, e o navegador nunca envia essa parte ao servidor.
+- A configuração é cifrada com AES-256-GCM (Web Crypto) antes de sair. O servidor recusa texto claro, guarda só o último blob de cada sala em memória e o repassa por SSE. Não há banco de dados nem arquivo.
+- Reiniciar o container apaga as salas. Os navegadores continuam com a configuração e mandam de novo no próximo **Salvar**. Salas sem ninguém conectado somem depois de 30 dias. Limites: 1 MB por sala, 24 MB no total e 50 conexões por sala.
+- O PIN não é a chave da sala, de propósito. Com 6 dígitos há só 1 milhão de combinações, e quem tem os blobs poderia testar todas. Por isso o PIN só abre um convite que vale 5 minutos: o PBKDF2-SHA256 do PIN, com 600 mil iterações, gera o endereço e a chave AES desse convite, e o convite contém a sala. Um terceiro precisaria acertar o PIN dentro desses 5 minutos, e cada tentativa custa o PBKDF2.
+- Limite conhecido: quem controla o servidor e grava o convite durante esses 5 minutos pode descobrir o PIN por força bruta e, com isso, a sala. Se o servidor não for seu, use o link da TV: com ele a chave nunca passa pelo servidor.
+- **Sair da sala** desliga a sincronização. A configuração continua no navegador.
 
 ## Sites que aparecem em branco
 
@@ -177,7 +200,7 @@ Para conferir um site: `curl -sI http://site | grep -i -E "x-frame|frame-ancesto
 
 ## Segurança
 
-O servidor não guarda nada de quem usa: cada navegador tem os seus próprios links, imagens e vídeos, e ninguém vê os dados de outra pessoa. Por isso o painel pode ficar aberto na internet sem login. Quem tem acesso ao computador/TV vê o que está cadastrado nele.
+O servidor não guarda nada legível de quem usa: cada navegador tem os seus próprios links, imagens e vídeos, e ninguém vê os dados de outra pessoa. Por isso o painel pode ficar aberto na internet sem login. Quem tem acesso ao computador/TV vê o que está cadastrado nele. Numa sala de sincronização, o link da TV e o PIN dão acesso à configuração da sala: trate-os como senha.
 
 ## Exibição: tamanho das áreas, login e atualizar
 

@@ -244,7 +244,36 @@
     return `${agora}-${base}${ext}`;
   }
 
-  const api = {normalizar, padrao, nomeMidia, traduzir, proximoZoom, paraEmbed, lerTempo, mostrarTempo, urlOk, tipoMidia, encaixe, paraYaml, lerYaml, lerConfigTexto};
+  // ---------- sala de sincronizacao: tudo cifrado aqui (AES-256-GCM); o servidor so ve e repassa blobs opacos ----------
+  function b64(u8) { let s = ""; for (const x of u8) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  const deB64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  const aleatorio = n => crypto.getRandomValues(new Uint8Array(n));
+  // sala = "<id>.<chave>": o id (16 bytes) e o endereco no servidor; a chave (32 bytes) nunca sai do navegador
+  // (no link da TV ela vai depois do #, que o navegador nao envia ao servidor)
+  const SALA = /^[\w-]{22}\.[\w-]{43}$/;
+  const novaSala = () => b64(aleatorio(16)) + "." + b64(aleatorio(32));
+  const chaveAes = (k, uso) => crypto.subtle.importKey("raw", deB64(k), "AES-GCM", false, [uso]);
+  async function cifrar(chave, obj) {
+    const iv = aleatorio(12);
+    const c = await crypto.subtle.encrypt({name: "AES-GCM", iv}, await chaveAes(chave, "encrypt"), new TextEncoder().encode(JSON.stringify(obj)));
+    return b64(iv) + "." + b64(new Uint8Array(c));
+  }
+  async function decifrar(chave, blob) {  // chave errada ou blob adulterado: rejeita (GCM autentica)
+    const [iv, c] = String(blob).split(".");
+    const p = await crypto.subtle.decrypt({name: "AES-GCM", iv: deB64(iv)}, await chaveAes(chave, "decrypt"), deB64(c));
+    return JSON.parse(new TextDecoder().decode(p));
+  }
+  // PIN de 6 digitos: so para parear (o convite vale 5 min). PBKDF2 gera 48 bytes: 16 = endereco do convite, 32 = chave dele.
+  // O salt e fixo porque quem entra so conhece o PIN.
+  const novoPin = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
+  async function chavesDoPin(pin) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveBits"]);
+    const b = new Uint8Array(await crypto.subtle.deriveBits(
+      {name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("rotativo-move/pin/v1"), iterations: 600000}, base, 384));
+    return {id: b64(b.slice(0, 16)), chave: b64(b.slice(16))};
+  }
+
+  const api = {SALA, novaSala, cifrar, decifrar, novoPin, chavesDoPin, normalizar, padrao, nomeMidia, traduzir, proximoZoom, paraEmbed, lerTempo, mostrarTempo, urlOk, tipoMidia, encaixe, paraYaml, lerYaml, lerConfigTexto};
   if (typeof module !== "undefined") module.exports = api;
   else Object.assign(raiz, api);
 })(this);

@@ -67,4 +67,20 @@ var EN = {
   "No app do banco: Pix → Pagar com chave → cole a chave.": "In your bank app: Pix → Pay with key → paste the key.",
   "Como usar o painel": "How to use the panel", "📖 Primeira vez? O": "📖 First time? The", "manual": "manual",
   "explica o passo a passo, o login nos dashboards e os problemas comuns.": "explains the step by step, logging in to dashboards and common problems.",
+  "Sincronizar": "Sync", "Em sala": "In room", "Sincronizar com outras TVs": "Sync with other TVs", "Sincronizar TVs": "Sync TVs",
+  "Navegadores na mesma sala recebem cada alteração na hora. A configuração é cifrada neste navegador antes de sair: o servidor só repassa dados embaralhados, sem a chave, e não grava nada em disco. Imagens e vídeos enviados não vão junto.":
+    "Browsers in the same room get every change right away. Settings are encrypted in this browser before leaving: the server only relays scrambled data, without the key, and writes nothing to disk. Uploaded images and videos are not included.",
+  "Criar sala com a configuração atual": "Create room with the current settings",
+  "Ou entre numa sala que já existe com o PIN gerado no outro navegador:": "Or join an existing room with the PIN generated in the other browser:",
+  "PIN de 6 dígitos": "6-digit PIN", "Entrar na sala": "Join room",
+  "Ao entrar, a configuração deste navegador é trocada pela da sala.": "When you join, this browser's settings are replaced by the room's.",
+  "Link da TV: abra em qualquer navegador e ele já entra na sala e começa a exibição. Quem tiver o link entra na sala: trate como senha.":
+    "TV link: open it in any browser and it joins the room and starts the display. Anyone with the link joins the room: treat it like a password.",
+  "Sem copiar o link: gere um PIN e digite no outro navegador (vale 5 minutos).": "Without copying the link: generate a PIN and type it in the other browser (valid for 5 minutes).",
+  "Gerar PIN": "Generate PIN", "Sair da sala": "Leave room", "Sala criada": "Room created", "Entrou na sala": "Joined the room", "Link copiado": "Link copied",
+  "● Conectado à sala: alterações salvas aqui vão para as outras TVs.": "● Connected to the room: changes saved here go to the other TVs.",
+  "○ Reconectando à sala…": "○ Reconnecting to the room…", "Configuração atualizada pela sala": "Settings updated by the room",
+  "Saiu da sala: a configuração continua neste navegador": "Left the room: the settings stay in this browser",
+  "Digite os 6 dígitos do PIN": "Type the 6 PIN digits", "Não entrou: {}": "Did not join: {}", "Não gerou o PIN: {}": "Did not generate the PIN: {}",
+  "Não sincronizou: {}": "Did not sync: {}", "Chegou uma configuração que não abre com a chave desta sala": "Received settings that do not open with this room's key",
 };

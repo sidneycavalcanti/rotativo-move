@@ -55,7 +55,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 <nav>
   <a href="#comecar">Comece em 4 passos</a><a href="#layout">Layout e divisórias</a><a href="#enquadrar">Enquadramento</a>
   <a href="#conteudo">Links, tempo e zoom</a><a href="#midia">Imagens e vídeos</a><a href="#exibir">Modo exibição</a>
-  <a href="#login">Login nos dashboards</a><a href="#tv">Levar para a TV</a><a href="#privacidade">Privacidade</a>
+  <a href="#login">Login nos dashboards</a><a href="#tv">Levar para a TV</a><a href="#sync">Sincronizar TVs</a><a href="#privacidade">Privacidade</a>
   <a href="#rede">Dashboards da rede local</a><a href="#problemas">Problemas comuns</a>
 </nav>
 <main>
@@ -162,12 +162,31 @@ quadrants:
     url: http://192.168.0.10/zabbix
     duration: 300</code></pre>
 
+  <h2 id="sync">Sincronizar várias TVs (salas)</h2>
+  <p>Com uma sala, cada <b>Salvar</b> feito num navegador chega sozinho às outras TVs da sala em menos de um segundo.</p>
+  <ol>
+    <li>No computador, clique em <b>Sincronizar → Criar sala com a configuração atual</b>.</li>
+    <li>Para levar a sala à TV, escolha um jeito:
+      <ul>
+        <li><b>Link da TV:</b> copie o link e abra-o no navegador da TV. Ela entra na sala e já começa a exibição. Deixe o link salvo como favorito.</li>
+        <li><b>PIN:</b> clique em <b>Gerar PIN</b>. Na TV, vá em <b>Sincronizar</b>, digite os 6 dígitos e clique em <b>Entrar na sala</b>. O PIN vale 5 minutos.</li>
+      </ul></li>
+    <li>Ao entrar na sala, a configuração da TV é trocada pela da sala.</li>
+  </ol>
+  <ul>
+    <li>Cada tela continua com o seu modo: uma pode estar configurando enquanto as outras exibem.</li>
+    <li>Imagens e vídeos enviados pela <b>Mídia</b> não vão junto. Envie o arquivo em cada TV ou use um link.</li>
+    <li>O link e o PIN dão acesso à configuração da sala. Trate os dois como senha.</li>
+    <li><b>Sair da sala</b> desliga a sincronização. A configuração continua no navegador.</li>
+  </ul>
+
   <h2 id="privacidade">Privacidade: seus dados ficam com você</h2>
   <p>Links, imagens e vídeos ficam guardados <b>só no navegador</b> em que você cadastrou. O servidor apenas entrega a página e não recebe nada do que você configura.</p>
   <ul>
     <li>Outra pessoa que abrir o mesmo endereço vê o painel <b>vazio</b>.</li>
     <li>Outro navegador, outra TV ou uma aba anônima também abrem vazios.</li>
     <li>Limpar os dados do site no navegador apaga a configuração. Exporte um backup antes.</li>
+    <li>Numa sala de sincronização, a configuração é <b>cifrada no navegador</b> antes de sair. O servidor só repassa dados embaralhados, sem a chave, e guarda tudo apenas em memória. A chave vai no link depois do <code>#</code>, parte que o navegador nunca envia ao servidor.</li>
   </ul>
 
   <h2 id="rede">Dashboards da rede local quando o painel está num domínio https</h2>
@@ -206,7 +225,7 @@ quadrants:
 <nav>
   <a href="#start">Start in 4 steps</a><a href="#layout-en">Layout and dividers</a><a href="#framing">Framing</a>
   <a href="#content">Links, time and zoom</a><a href="#media">Images and videos</a><a href="#display">Display mode</a>
-  <a href="#login-en">Logging in to dashboards</a><a href="#tv-en">Take it to the TV</a><a href="#privacy">Privacy</a>
+  <a href="#login-en">Logging in to dashboards</a><a href="#tv-en">Take it to the TV</a><a href="#sync-en">Sync TVs</a><a href="#privacy">Privacy</a>
   <a href="#lan">Local network dashboards</a><a href="#trouble">Troubleshooting</a>
 </nav>
 <main>
@@ -300,12 +319,31 @@ quadrants:
   </ol>
   <p>The file is also a <b>backup</b>. It is plain text (YAML) you can edit by hand. See the example in the Portuguese version; the keys are the same.</p>
 
+  <h2 id="sync-en">Sync several TVs (rooms)</h2>
+  <p>With a room, every <b>Save</b> made in one browser reaches the other TVs in the room by itself in under a second.</p>
+  <ol>
+    <li>On your computer, click <b>Sync → Create room with the current settings</b>.</li>
+    <li>To take the room to the TV, pick one way:
+      <ul>
+        <li><b>TV link:</b> copy the link and open it in the TV browser. It joins the room and starts the display. Save the link as a bookmark.</li>
+        <li><b>PIN:</b> click <b>Generate PIN</b>. On the TV, go to <b>Sync</b>, type the 6 digits and click <b>Join room</b>. The PIN is valid for 5 minutes.</li>
+      </ul></li>
+    <li>When it joins, the TV's settings are replaced by the room's.</li>
+  </ol>
+  <ul>
+    <li>Each screen keeps its own mode: one can be editing while the others display.</li>
+    <li>Images and videos uploaded through <b>Media</b> are not included. Upload the file on each TV or use a link.</li>
+    <li>The link and the PIN give access to the room's settings. Treat both like a password.</li>
+    <li><b>Leave room</b> turns sync off. The settings stay in the browser.</li>
+  </ul>
+
   <h2 id="privacy">Privacy: your data stays with you</h2>
   <p>Links, images and videos are stored <b>only in the browser</b> where you added them. The server only delivers the page and receives nothing you configure.</p>
   <ul>
     <li>Anyone else opening the same address sees an <b>empty</b> panel.</li>
     <li>Another browser, another TV or a private window also open empty.</li>
     <li>Clearing site data in the browser erases the settings. Export a backup first.</li>
+    <li>In a sync room, settings are <b>encrypted in the browser</b> before leaving. The server only relays scrambled data, without the key, and keeps everything in memory only. The key goes in the link after the <code>#</code>, a part the browser never sends to the server.</li>
   </ul>
 
   <h2 id="lan">Local network dashboards when the panel is on an https domain</h2>

@@ -171,6 +171,9 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .btn.cafe{background:#ffdd00;border-color:#ffdd00;color:#1a1400;text-decoration:none}.btn.cafe:hover{background:#f2d000}
 .pix{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .pix code{font:600 15px ui-monospace,Consolas,monospace;margin-right:auto;user-select:all}
+#sync .box{width:min(560px,94vw)}.sy-linha{display:flex;gap:10px;align-items:center;margin-top:10px}.sy-linha .btn{flex:none}
+#sy-pinv{font:700 26px ui-monospace,Consolas,monospace;letter-spacing:.25em;user-select:all}#sy-criar{width:100%;justify-content:center}
+#b-sync.on{color:var(--green);border-color:var(--green)}
 #cafe .btn.cafe{width:100%;justify-content:center;margin-top:4px}#cafe .box{width:min(460px,94vw)}#cafe .dica{margin-top:10px}
 .btn.ico-t{width:40px;padding:0;justify-content:center;font-size:12.5px;font-weight:700}
 @media (max-width:980px){.layouts{grid-template-columns:repeat(2,minmax(0,1fr))}.areas,.enq{grid-template-columns:1fr}.top{flex-wrap:wrap;padding:14px 16px}.wrap{padding:20px 16px}}
@@ -187,6 +190,7 @@ textarea:focus{outline:none;border-color:var(--blue)}
     <button class="btn ghost ico-t" id="b-idioma" title="Idioma: English" aria-label="Idioma: English">EN</button>
     <button class="btn ghost ico-t" id="b-tema" title="Tema claro" aria-label="Tema claro"></button>
     <button class="btn ghost" id="b-midia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Mídia</button>
+    <button class="btn ghost" id="b-sync" title="Sincronizar com outras TVs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16m0 4v-4h-4"/></svg><span id="b-sync-t">Sincronizar</span></button>
     <button class="btn ghost" id="b-io"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Importar / Exportar</button>
     <button class="btn primary" id="b-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>Salvar</button>
     <button class="btn go" id="b-start"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Iniciar exibição</button>
@@ -256,6 +260,28 @@ textarea:focus{outline:none;border-color:var(--blue)}
     <p class="dica hidden" id="cf-dica">No app do banco: Pix → Pagar com chave → cole a chave.</p>
   </div>
 </div>
+<!-- sala de sincronizacao -->
+<div class="modal hidden" id="sync" role="dialog" aria-modal="true" aria-labelledby="sy-t">
+  <div class="box">
+    <div class="box-h"><div><h3 id="sy-t">Sincronizar TVs</h3>
+      <p>Navegadores na mesma sala recebem cada alteração na hora. A configuração é cifrada neste navegador antes de sair: o servidor só repassa dados embaralhados, sem a chave, e não grava nada em disco. Imagens e vídeos enviados não vão junto.</p></div>
+      <button class="ico" id="sy-x" title="Fechar (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="sy-fora">
+      <button class="btn primary" id="sy-criar">Criar sala com a configuração atual</button>
+      <p class="dica">Ou entre numa sala que já existe com o PIN gerado no outro navegador:</p>
+      <div class="sy-linha"><input id="sy-pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN de 6 dígitos"><button class="btn" id="sy-entrar">Entrar na sala</button></div>
+      <p class="dica">Ao entrar, a configuração deste navegador é trocada pela da sala.</p>
+    </div>
+    <div id="sy-dentro" class="hidden">
+      <p class="dica" id="sy-status"></p>
+      <p class="dica">Link da TV: abra em qualquer navegador e ele já entra na sala e começa a exibição. Quem tiver o link entra na sala: trate como senha.</p>
+      <div class="sy-linha"><input id="sy-link" readonly><button class="btn sm" id="sy-copiar">Copiar</button></div>
+      <p class="dica">Sem copiar o link: gere um PIN e digite no outro navegador (vale 5 minutos).</p>
+      <div class="sy-linha"><button class="btn" id="sy-gerar">Gerar PIN</button><code id="sy-pinv" class="hidden"></code></div>
+      <div class="box-f"><button class="btn ghost sm" id="sy-sair">Sair da sala</button></div>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="util.js"></script>
@@ -306,6 +332,7 @@ async function salvar(mode) {
   cfg.mode = mode; cfg = normalizar(cfg);
   try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); }
   catch (e) { throw new Error("o navegador não deixou guardar (" + e.name + ")"); }
+  enviarSala();
 }
 // imagens e videos: arquivos no IndexedDB; na tela viram enderecos blob: (validos so nesta aba)
 const banco = new Promise((ok, erro) => {
@@ -782,12 +809,95 @@ api("api/info", {cache: "no-store"}).then(i => {
 }).catch(() => {});
 $("#cf-x").onclick = fecharModais;
 
+/* ---------- sala de sincronizacao (opcional): sem sala, nada disto roda ---------- */
+// A configuracao (menos o modo, que e de cada tela) vai cifrada com a chave da sala; o servidor nao tem a chave.
+const CHAVE_SALA = "rotativo-sala";
+let sala = pref(CHAVE_SALA), fonte = null, tvLink = false, pinTimer = 0;
+if (sala && !SALA.test(sala)) sala = null;
+const partesSala = () => sala.split(".");
+const semModo = c => ({layout: c.layout, tela: c.tela, quadrants: c.quadrants});
+async function enviarSala() {
+  if (!sala) return;
+  const [id, k] = partesSala();
+  try { await api(`api/sala/${id}`, {method: "PUT", body: await cifrar(k, semModo(cfg))}); }
+  catch (e) { toast("Não sincronizou: " + e.message, "err"); }
+}
+function ouvirSala() {
+  if (fonte) fonte.close();
+  fonte = null; mostrarSala();
+  if (!sala) return;
+  const [id, k] = partesSala();
+  fonte = new EventSource(`api/sala/${id}`);
+  fonte.onopen = fonte.onerror = mostrarSala;  // o EventSource reconecta sozinho se a rede ou o servidor cair
+  fonte.onmessage = async e => {
+    let novo;
+    try { novo = normalizar({...await decifrar(k, e.data), mode: tvLink ? "display" : cfg.mode}); }
+    catch { return toast("Chegou uma configuração que não abre com a chave desta sala", "err"); }
+    const veioDoLink = tvLink; tvLink = false;
+    if (JSON.stringify(novo) === JSON.stringify(cfg)) return;  // eco do proprio envio
+    cfg = novo;
+    try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); } catch {}
+    if (cfg.mode === "display" && temLinks(cfg)) telaExibicao(); else telaConfig();
+    toast(veioDoLink ? "Entrou na sala" : "Configuração atualizada pela sala");
+  };
+}
+function entrarSala(s, enviar) {
+  sala = s; pref(CHAVE_SALA, s);
+  if (enviar) enviarSala();
+  ouvirSala();
+}
+function mostrarSala() {
+  const on = !!sala, b = $("#b-sync");
+  b.classList.toggle("on", on); $("#b-sync-t").textContent = on ? "Em sala" : "Sincronizar";
+  $("#sy-fora").classList.toggle("hidden", on); $("#sy-dentro").classList.toggle("hidden", !on);
+  if (!on) return;
+  $("#sy-link").value = new URL("tv#" + sala, location.href).href;
+  $("#sy-status").textContent = fonte && fonte.readyState === 1 ? "● Conectado à sala: alterações salvas aqui vão para as outras TVs." : "○ Reconectando à sala…";
+}
+$("#b-sync").onclick = () => { mostrarSala(); abrirModal("#sync"); };
+$("#sy-x").onclick = fecharModais;
+$("#sy-criar").onclick = () => { entrarSala(novaSala(), true); toast("Sala criada"); };
+$("#sy-entrar").onclick = async () => {
+  const pin = $("#sy-pin").value.replace(/\D/g, "");
+  if (pin.length !== 6) return toast("Digite os 6 dígitos do PIN", "err");
+  const b = $("#sy-entrar"); b.disabled = true;
+  try {
+    const p = await chavesDoPin(pin), {blob} = await api(`api/pin/${p.id}`, {cache: "no-store"});
+    const {sala: s} = await decifrar(p.chave, blob);
+    if (!SALA.test(s)) throw new Error("convite inválido");
+    $("#sy-pin").value = ""; entrarSala(s, false); toast("Entrou na sala");
+  } catch (e) { toast("Não entrou: " + (e.name === "OperationError" ? "PIN errado" : e.message), "err"); }
+  finally { b.disabled = false; }
+};
+$("#sy-pin").onkeydown = e => { if (e.key === "Enter") $("#sy-entrar").click(); };
+$("#sy-copiar").onclick = async () => { try { await navigator.clipboard.writeText($("#sy-link").value); toast("Link copiado"); } catch { $("#sy-link").select(); toast("Selecionado: use Ctrl+C"); } };
+$("#sy-gerar").onclick = async () => {
+  const b = $("#sy-gerar"), v = $("#sy-pinv"); b.disabled = true;
+  try {
+    const pin = novoPin(), p = await chavesDoPin(pin);
+    await api(`api/pin/${p.id}`, {method: "PUT", body: await cifrar(p.chave, {sala})});
+    v.textContent = pin; v.classList.remove("hidden");
+    clearTimeout(pinTimer); pinTimer = setTimeout(() => v.classList.add("hidden"), 5 * 60e3);
+  } catch (e) { toast("Não gerou o PIN: " + e.message, "err"); }
+  finally { b.disabled = false; }
+};
+$("#sy-sair").onclick = () => {
+  sala = null; try { localStorage.removeItem(CHAVE_SALA); } catch {}
+  $("#sy-pinv").classList.add("hidden"); ouvirSala(); toast("Saiu da sala: a configuração continua neste navegador");
+};
+// link da TV: /tv#<id>.<chave> (o # nunca vai para o servidor)
+if (/\/tv\/?$/.test(location.pathname) && SALA.test(location.hash.slice(1))) {
+  if (location.hash.slice(1) !== sala) tvLink = true;
+  sala = location.hash.slice(1); pref(CHAVE_SALA, sala);
+}
+
 /* ---------- retomada: abre no ultimo estado guardado neste navegador ---------- */
 (async () => {
   try { const g = localStorage.getItem(CHAVE); if (g) cfg = normalizar(JSON.parse(g)); }
   catch (e) { toast("Não leu a configuração guardada (" + e.message + "): usando uma vazia", "err"); }
   try { await Promise.race([lerBiblioteca(), new Promise(ok => setTimeout(ok, 3000))]); } catch {}  // nunca deixa a tela em branco esperando  // sem IndexedDB (janela anonima de alguns navegadores): so os links funcionam
   if (cfg.mode === "display" && temLinks(cfg)) telaExibicao(); else telaConfig();
+  ouvirSala();
 })();
 </script>
 </body>

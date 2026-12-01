@@ -110,5 +110,39 @@ quadrants:
   assert.strictEqual(traduzir("Vídeo · 12 MB", EN), "Video · 12 MB");
   assert.deepStrictEqual(await (await fetch(url("/api/info"))).json(), {cafe: "", pix: ""});  // sem CAFE_URL/PIX_CHAVE: sem botao
 
+  // ---------- sala de sincronizacao: cifra no navegador, servidor so repassa ----------
+  const sala = U.novaSala(), [sid, chave] = sala.split(".");
+  assert.match(sala, U.SALA); assert.notStrictEqual(U.novaSala(), sala);
+  const cfgS = {layout: 2, quadrants: [{links: [{url: "http://zabbix.segredo/"}]}]};
+  const blob = await U.cifrar(chave, cfgS);
+  assert.ok(!blob.includes("zabbix") && blob !== await U.cifrar(chave, cfgS));   // opaco e com IV novo a cada envio
+  assert.deepStrictEqual(await U.decifrar(chave, blob), cfgS);
+  await assert.rejects(U.decifrar(U.novaSala().split(".")[1], blob));            // chave errada nao abre
+  await assert.rejects(U.decifrar(chave, blob.slice(0, -2) + (blob.endsWith("AA") ? "BB" : "AA")));  // adulterado nao abre
+  assert.match(U.novoPin(), /^\d{6}$/);
+  const p1 = await U.chavesDoPin("123456");
+  assert.deepStrictEqual(p1, await U.chavesDoPin("123456")); assert.notStrictEqual(p1.id, (await U.chavesDoPin("123457")).id);
+  assert.match(p1.id, /^[\w-]{22}$/); assert.match(p1.id + "." + p1.chave, U.SALA);
+
+  // SSE: quem esta ouvindo recebe o blob de outro navegador; sala nova manda so o "keep-alive"
+  const ab = new AbortController(), ev = await fetch(url(`/api/sala/${sid}`), {signal: ab.signal});
+  assert.match(ev.headers.get("content-type"), /text\/event-stream/);
+  const leitor = ev.body.getReader(), dec = new TextDecoder();
+  assert.strictEqual(dec.decode((await leitor.read()).value), ": ok\n\n");
+  assert.strictEqual((await fetch(url(`/api/sala/${sid}`), {method: "PUT", body: blob})).status, 200);
+  assert.strictEqual(dec.decode((await leitor.read()).value), `data: ${blob}\n\n`);
+  ab.abort();
+  const ev2 = await fetch(url(`/api/sala/${sid}`)), l2 = ev2.body.getReader();  // quem entra depois recebe o estado atual
+  assert.strictEqual(dec.decode((await l2.read()).value), `data: ${blob}\n\n`); l2.cancel();
+  assert.strictEqual((await fetch(url(`/api/sala/${sid}`), {method: "PUT", body: '{"layout":1}'})).status, 400);  // texto claro recusado
+  assert.strictEqual((await fetch(url(`/api/sala/${sid}`), {method: "PUT", body: "a.b" + "c".repeat(1 << 20)})).status, 413);
+  assert.strictEqual((await fetch(url("/api/sala/curto"))).status, 400);
+  // convite do PIN
+  const convite = await U.cifrar(p1.chave, {sala});
+  assert.strictEqual((await fetch(url(`/api/pin/${p1.id}`), {method: "PUT", body: convite})).status, 200);
+  assert.strictEqual((await U.decifrar(p1.chave, (await (await fetch(url(`/api/pin/${p1.id}`))).json()).blob)).sala, sala);
+  assert.strictEqual((await fetch(url(`/api/pin/${(await U.chavesDoPin("000001")).id}`))).status, 404);
+  assert.match(await (await fetch(url("/tv"))).text(), /Painel Rotativo/);  // link da TV abre o painel
+
   console.log("test ok");
 })().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => srv.kill());
