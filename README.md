@@ -186,6 +186,26 @@ Quem entra recebe a configuração da sala. Depois disso, cada **Salvar** num na
 - Limite conhecido: quem controla o servidor e grava o convite durante esses 5 minutos pode descobrir o PIN por força bruta e, com isso, a sala. Se o servidor não for seu, use o link da TV: com ele a chave nunca passa pelo servidor.
 - **Sair da sala** desliga a sincronização. A configuração continua no navegador.
 
+**Protocolo (para quem for mexer no código):**
+
+```text
+Navegador A                          Servidor (memória)                 Navegador B / TV
+-----------                          ------------------                 ----------------
+novaSala() -> id + chave (local)
+cifrar(chave, config) ---PUT /api/sala/<id>--> guarda o blob
+                                     <--GET /api/sala/<id> (SSE)------- abre o link /tv#<id>.<chave>
+                                     --- data: <blob> ----------------> decifrar(chave) -> aplica
+Gerar PIN: PBKDF2(PIN) -> idPin + chavePin
+cifrar(chavePin, {sala}) --PUT /api/pin/<idPin>--> convite (5 min)
+                                     <--GET /api/pin/<idPin>----------- PBKDF2(PIN digitado)
+                                     --- {blob} ----------------------> decifra o convite -> entra na sala
+```
+
+- `public/util.js`: funções puras de criptografia (`novaSala`, `cifrar`, `decifrar`, `novoPin`, `chavesDoPin`). São testadas no Node pelo `test.js`.
+- `public/index.html`: bloco "sala de sincronizacao". Ele cuida de enviar ao salvar, de ouvir por SSE e da janela **Sincronizar**.
+- `server.js`: bloco "salas de sincronizacao". Contém `rotaSala`, os limites, o TTL e o *keep-alive* do SSE a cada 25 s, que evita que o proxy ou o Cloudflare fechem a conexão.
+- Atrás de um proxy reverso, deixe o *buffering* desligado para `/api/sala/` (no nginx, `proxy_buffering off`). O servidor já manda `X-Accel-Buffering: no`.
+
 ## Sites que aparecem em branco
 
 Sites que mandam `X-Frame-Options` ou a CSP `frame-ancestors` não abrem dentro de outra página. O painel não consegue contornar isso; a liberação é feita no próprio sistema.

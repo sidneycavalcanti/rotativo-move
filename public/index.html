@@ -809,7 +809,17 @@ api("api/info", {cache: "no-store"}).then(i => {
 }).catch(() => {});
 $("#cf-x").onclick = fecharModais;
 
-/* ---------- sala de sincronizacao (opcional): sem sala, nada disto roda ---------- */
+/* ---------- sala de sincronizacao (opcional): sem sala, nada disto roda ----------
+   Fluxo:
+   1. Criar sala: novaSala() gera "<id>.<chave>" (aleatorios). Fica em localStorage "rotativo-sala".
+   2. Cada salvar() chama enviarSala(): cifra a config com a chave (AES-256-GCM) e faz PUT api/sala/<id>.
+      O servidor guarda so esse blob opaco (em memoria) e repassa a quem esta ouvindo.
+   3. ouvirSala() abre um EventSource (SSE) em api/sala/<id>: recebe o blob atual e cada alteracao,
+      decifra aqui, aplica e grava no localStorage SEM chamar salvar() (senao reenviaria em loop).
+   4. Entrar em outro navegador:
+      - link da TV /tv#<id>.<chave>: o # nunca vai ao servidor; a TV entra e ja abre a exibicao;
+      - PIN: chavesDoPin(PIN) -> {id, chave} de um convite que contem a sala, cifrado, guardado 5 min no servidor.
+   O "mode" (configurar/exibir) nao viaja: cada tela decide o seu. Conflito: vale o ultimo que salvou. */
 // A configuracao (menos o modo, que e de cada tela) vai cifrada com a chave da sala; o servidor nao tem a chave.
 const CHAVE_SALA = "rotativo-sala";
 let sala = pref(CHAVE_SALA), fonte = null, tvLink = false, pinTimer = 0;
