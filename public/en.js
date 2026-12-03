@@ -68,19 +68,26 @@ var EN = {
   "Como usar o painel": "How to use the panel", "📖 Primeira vez? O": "📖 First time? The", "manual": "manual",
   "explica o passo a passo, o login nos dashboards e os problemas comuns.": "explains the step by step, logging in to dashboards and common problems.",
   "Sincronizar": "Sync", "Em sala": "In room", "Sincronizar com outras TVs": "Sync with other TVs", "Sincronizar TVs": "Sync TVs",
-  "Navegadores na mesma sala recebem cada alteração na hora. A configuração é cifrada neste navegador antes de sair: o servidor só repassa dados embaralhados, sem a chave, e não grava nada em disco. Imagens e vídeos enviados não vão junto.":
-    "Browsers in the same room get every change right away. Settings are encrypted in this browser before leaving: the server only relays scrambled data, without the key, and writes nothing to disk. Uploaded images and videos are not included.",
+  "Navegadores na mesma sala recebem cada alteração na hora, com as imagens e vídeos usados. Tudo é cifrado neste navegador antes de sair: o servidor só guarda dados embaralhados, em memória, e nem quem administra o servidor consegue abrir sem o link da sala.":
+    "Browsers in the same room get every change right away, with the images and videos in use. Everything is encrypted in this browser before leaving: the server only keeps scrambled data, in memory, and not even whoever runs the server can open it without the room link.",
   "Criar sala com a configuração atual": "Create room with the current settings",
-  "Ou entre numa sala que já existe com o PIN gerado no outro navegador:": "Or join an existing room with the PIN generated in the other browser:",
-  "PIN de 6 dígitos": "6-digit PIN", "Entrar na sala": "Join room",
-  "Ao entrar, a configuração deste navegador é trocada pela da sala.": "When you join, this browser's settings are replaced by the room's.",
-  "Link da TV: abra em qualquer navegador e ele já entra na sala e começa a exibição. Quem tiver o link entra na sala: trate como senha.":
-    "TV link: open it in any browser and it joins the room and starts the display. Anyone with the link joins the room: treat it like a password.",
-  "Sem copiar o link: gere um PIN e digite no outro navegador (vale 5 minutos).": "Without copying the link: generate a PIN and type it in the other browser (valid for 5 minutes).",
-  "Gerar PIN": "Generate PIN", "Sair da sala": "Leave room", "Sala criada": "Room created", "Entrou na sala": "Joined the room", "Link copiado": "Link copied",
-  "● Conectado à sala: alterações salvas aqui vão para as outras TVs.": "● Connected to the room: changes saved here go to the other TVs.",
-  "○ Reconectando à sala…": "○ Reconnecting to the room…", "Configuração atualizada pela sala": "Settings updated by the room",
+  "Para entrar numa sala que já existe, abra o link que o administrador da sala compartilhou.": "To join an existing room, open the link the room admin shared.",
+  "Link de admin": "Admin link", ": edita a configuração e envia mídias. Guarde só para quem administra.": ": edits the settings and uploads media. Keep it for admins only.",
+  "Link de exibição": "Display link", ": para as TVs. Só mostra: não abre a configuração, não mostra os endereços e não altera nada.":
+    ": for the TVs. Display only: it cannot open the settings, does not show the addresses and changes nothing.",
+  "Esta tela está no": "This screen is in the", "modo exibição": "display mode",
+  ": só mostra o conteúdo. Para editar, abra o link de admin. Sair da sala apaga daqui a configuração e as mídias recebidas.":
+    "of the room: it only shows the content. To edit, open the admin link. Leaving the room erases the settings and received media from here.",
+  "Mostrar link": "Show link", "Esconder link": "Hide link", "Sair da sala": "Leave room", "Link copiado": "Link copied",
+  "● Conectado à sala: alterações salvas aqui vão para as TVs.": "● Connected to the room: changes saved here go to the TVs.",
+  "● Conectado à sala (só exibição).": "● Connected to the room (display only).",
+  "○ Reconectando à sala…": "○ Reconnecting to the room…", "Configuração atualizada pela sala": "Settings updated by the room", "Entrou na sala": "Joined the room",
+  "Sala criada: compartilhe o link de exibição com as TVs": "Room created: share the display link with the TVs",
   "Saiu da sala: a configuração continua neste navegador": "Left the room: the settings stay in this browser",
-  "Digite os 6 dígitos do PIN": "Type the 6 PIN digits", "Não entrou: {}": "Did not join: {}", "Não gerou o PIN: {}": "Did not generate the PIN: {}",
+  "Saiu da sala: a configuração dela foi apagada desta tela": "Left the room: its settings were erased from this screen",
+  "Enviando {} para a sala…": "Sending {} to the room…", "Mídias não sincronizaram: {}": "Media did not sync: {}",
+  "{} mídia(s) maior(es) que {} não foram para a sala: use um link (YouTube ou .mp4)": "{} media file(s) over {} did not go to the room: use a link (YouTube or .mp4)",
+  "{} mídia(s) ainda não estão na sala: o admin precisa salvar de novo no navegador que tem o arquivo": "{} media file(s) are not in the room yet: the admin must save again in the browser that has the file",
+  "Mídias na sala: {} arquivo(s), {} de {}. Limite por arquivo: {}. Vídeos maiores: use um link (YouTube ou .mp4).": "Media in the room: {} file(s), {} of {}. Limit per file: {}. Bigger videos: use a link (YouTube or .mp4).",
   "Não sincronizou: {}": "Did not sync: {}", "Chegou uma configuração que não abre com a chave desta sala": "Received settings that do not open with this room's key",
 };

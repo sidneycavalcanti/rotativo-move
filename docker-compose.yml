@@ -9,4 +9,7 @@ services:
     environment:
       - CAFE_URL=${CAFE_URL:-}  # link do botao "Me pague um cafe" (vazio = sem botao)
       - PIX_CHAVE=${PIX_CHAVE:-}  # chave Pix mostrada na janela do cafe (vazio = sem Pix)
-    mem_limit: 64m   # so entrega a pagina: configuracao e midia ficam no navegador de cada pessoa
+      - MIDIA_MB=${MIDIA_MB:-10}   # salas: tamanho maximo de cada imagem/video (cifrado no navegador)
+      - SALA_MB=${SALA_MB:-100}    # salas: total de midia por sala
+      - TOTAL_MB=${TOTAL_MB:-400}  # salas: total de todas as salas (fica na RAM)
+    mem_limit: 512m  # sem sala: so a pagina. Com salas: as midias cifradas ficam em memoria (TOTAL_MB + folga)

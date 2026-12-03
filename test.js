@@ -111,37 +111,54 @@ quadrants:
   assert.deepStrictEqual(await (await fetch(url("/api/info"))).json(), {cafe: "", pix: ""});  // sem CAFE_URL/PIX_CHAVE: sem botao
 
   // ---------- sala de sincronizacao: cifra no navegador, servidor so repassa ----------
-  const sala = U.novaSala(), [sid, chave] = sala.split(".");
+  const sala = U.novaSala(), [sid, chave, admin] = sala.split(".");
   assert.match(sala, U.SALA); assert.notStrictEqual(U.novaSala(), sala);
-  const cfgS = {layout: 2, quadrants: [{links: [{url: "http://zabbix.segredo/"}]}]};
+  assert.ok(U.salaAdmin(sala) && !U.salaAdmin(U.salaExibicao(sala)) && U.SALA.test(U.salaExibicao(sala)));
+  const cfgS = {layout: 2, quadrants: [{links: [{url: "http://zabbix.segredo/?token=abc"}]}]};
   const blob = await U.cifrar(chave, cfgS);
   assert.ok(!blob.includes("zabbix") && blob !== await U.cifrar(chave, cfgS));   // opaco e com IV novo a cada envio
   assert.deepStrictEqual(await U.decifrar(chave, blob), cfgS);
   await assert.rejects(U.decifrar(U.novaSala().split(".")[1], blob));            // chave errada nao abre
   await assert.rejects(U.decifrar(chave, blob.slice(0, -2) + (blob.endsWith("AA") ? "BB" : "AA")));  // adulterado nao abre
-  assert.match(U.novoPin(), /^\d{6}$/);
-  const p1 = await U.chavesDoPin("123456");
-  assert.deepStrictEqual(p1, await U.chavesDoPin("123456")); assert.notStrictEqual(p1.id, (await U.chavesDoPin("123457")).id);
-  assert.match(p1.id, /^[\w-]{22}$/); assert.match(p1.id + "." + p1.chave, U.SALA);
+  const ADM = {"X-Admin": admin}, put = (p, body, h = ADM) => fetch(url(p), {method: "PUT", body, headers: h});
 
-  // SSE: quem esta ouvindo recebe o blob de outro navegador; sala nova manda so o "keep-alive"
+  // SSE: quem esta ouvindo recebe o blob do admin; sala nova manda so o "keep-alive"
   const ab = new AbortController(), ev = await fetch(url(`/api/sala/${sid}`), {signal: ab.signal});
   assert.match(ev.headers.get("content-type"), /text\/event-stream/);
   const leitor = ev.body.getReader(), dec = new TextDecoder();
   assert.strictEqual(dec.decode((await leitor.read()).value), ": ok\n\n");
-  assert.strictEqual((await fetch(url(`/api/sala/${sid}`), {method: "PUT", body: blob})).status, 200);
+  assert.strictEqual((await put(`/api/sala/${sid}`, blob)).status, 200);            // 1o envio com X-Admin vira o dono
   assert.strictEqual(dec.decode((await leitor.read()).value), `data: ${blob}\n\n`);
   ab.abort();
   const ev2 = await fetch(url(`/api/sala/${sid}`)), l2 = ev2.body.getReader();  // quem entra depois recebe o estado atual
   assert.strictEqual(dec.decode((await l2.read()).value), `data: ${blob}\n\n`); l2.cancel();
-  assert.strictEqual((await fetch(url(`/api/sala/${sid}`), {method: "PUT", body: '{"layout":1}'})).status, 400);  // texto claro recusado
-  assert.strictEqual((await fetch(url(`/api/sala/${sid}`), {method: "PUT", body: "a.b" + "c".repeat(1 << 20)})).status, 413);
+  // link de exibicao (sem admin) ou outro segredo: nao grava
+  assert.strictEqual((await put(`/api/sala/${sid}`, blob, {})).status, 403);
+  assert.strictEqual((await put(`/api/sala/${sid}`, blob, {"X-Admin": U.novaSala().split(".")[2]})).status, 403);
+  assert.strictEqual((await put(`/api/sala/${sid}`, '{"layout":1}')).status, 400);  // texto claro recusado
+  assert.strictEqual((await put(`/api/sala/${sid}`, "a.b" + "c".repeat(1 << 20))).status, 413);
   assert.strictEqual((await fetch(url("/api/sala/curto"))).status, 400);
-  // convite do PIN
-  const convite = await U.cifrar(p1.chave, {sala});
-  assert.strictEqual((await fetch(url(`/api/pin/${p1.id}`), {method: "PUT", body: convite})).status, 200);
-  assert.strictEqual((await U.decifrar(p1.chave, (await (await fetch(url(`/api/pin/${p1.id}`))).json()).blob)).sala, sala);
-  assert.strictEqual((await fetch(url(`/api/pin/${(await U.chavesDoPin("000001")).id}`))).status, 404);
+  assert.notStrictEqual((await fetch(url(`/api/pin/${sid}`))).status, 200);         // PIN removido
+
+  // midias da sala: arquivo cifrado em binario, id opaco (hash da chave + nome), so admin grava
+  const foto = new Uint8Array(5000).map((_, i) => i % 251), nomeF = "1795-logo-segredo.png";
+  const mid = await U.idMidia(chave, nomeF), cif = await U.cifrarBytes(chave, foto);
+  assert.match(mid, /^[\w-]{22}$/); assert.strictEqual(mid, await U.idMidia(chave, nomeF));
+  assert.notStrictEqual(mid, await U.idMidia(U.novaSala().split(".")[1], nomeF));   // outra sala, outro id
+  assert.deepStrictEqual(await U.decifrarBytes(chave, cif), foto);
+  await assert.rejects(U.decifrarBytes(U.novaSala().split(".")[1], cif));
+  assert.strictEqual((await put(`/api/midia/${sid}/${mid}`, cif, {})).status, 403);
+  assert.strictEqual((await put(`/api/midia/${sid}/${mid}`, cif)).status, 200);
+  const info = await (await fetch(url(`/api/midia/${sid}`))).json();
+  assert.deepStrictEqual(info.lista, {[mid]: cif.length});
+  assert.deepStrictEqual(info.limites, {arquivo: 10 << 20, sala: 100 << 20});
+  assert.ok(!JSON.stringify(info).includes("logo"));                                  // nome do arquivo nao chega ao servidor
+  const volta = new Uint8Array(await (await fetch(url(`/api/midia/${sid}/${mid}`))).arrayBuffer());
+  assert.deepStrictEqual(await U.decifrarBytes(chave, volta), foto);
+  assert.strictEqual((await put(`/api/midia/${sid}/${mid}`, new Uint8Array((10 << 20) + 100))).status, 413);  // > 10 MB
+  assert.strictEqual((await fetch(url(`/api/midia/${sid}/${mid}`), {method: "DELETE"})).status, 403);
+  assert.strictEqual((await fetch(url(`/api/midia/${sid}/${mid}`), {method: "DELETE", headers: ADM})).status, 200);
+  assert.strictEqual((await fetch(url(`/api/midia/${sid}/${mid}`))).status, 404);
   assert.match(await (await fetch(url("/tv"))).text(), /Painel Rotativo/);  // link da TV abre o painel
 
   console.log("test ok");

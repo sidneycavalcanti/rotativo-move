@@ -173,7 +173,7 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .pix{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .pix code{font:600 15px ui-monospace,Consolas,monospace;margin-right:auto;user-select:all}
 #sync .box{width:min(560px,94vw)}.sy-linha{display:flex;gap:10px;align-items:center;margin-top:10px}.sy-linha .btn{flex:none}
-#sy-pinv{font:700 26px ui-monospace,Consolas,monospace;letter-spacing:.25em;user-select:all}#sy-criar{width:100%;justify-content:center}
+#sy-criar{width:100%;justify-content:center}
 #b-sync.on{color:var(--green);border-color:var(--green)}
 #cafe .btn.cafe{width:100%;justify-content:center;margin-top:4px}#cafe .box{width:min(460px,94vw)}#cafe .dica{margin-top:10px}
 .btn.ico-t{width:40px;padding:0;justify-content:center;font-size:12.5px;font-weight:700}
@@ -265,20 +265,22 @@ textarea:focus{outline:none;border-color:var(--blue)}
 <div class="modal hidden" id="sync" role="dialog" aria-modal="true" aria-labelledby="sy-t">
   <div class="box">
     <div class="box-h"><div><h3 id="sy-t">Sincronizar TVs</h3>
-      <p>Navegadores na mesma sala recebem cada alteração na hora. A configuração é cifrada neste navegador antes de sair: o servidor só repassa dados embaralhados, sem a chave, e não grava nada em disco. Imagens e vídeos enviados não vão junto.</p></div>
+      <p>Navegadores na mesma sala recebem cada alteração na hora, com as imagens e vídeos usados. Tudo é cifrado neste navegador antes de sair: o servidor só guarda dados embaralhados, em memória, e nem quem administra o servidor consegue abrir sem o link da sala.</p></div>
       <button class="ico" id="sy-x" title="Fechar (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="sy-fora">
       <button class="btn primary" id="sy-criar">Criar sala com a configuração atual</button>
-      <p class="dica">Ou entre numa sala que já existe com o PIN gerado no outro navegador:</p>
-      <div class="sy-linha"><input id="sy-pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN de 6 dígitos"><button class="btn" id="sy-entrar">Entrar na sala</button></div>
-      <p class="dica">Ao entrar, a configuração deste navegador é trocada pela da sala.</p>
+      <p class="dica">Para entrar numa sala que já existe, abra o link que o administrador da sala compartilhou.</p>
     </div>
     <div id="sy-dentro" class="hidden">
       <p class="dica" id="sy-status"></p>
-      <p class="dica">Link da TV: abra em qualquer navegador e ele já entra na sala e começa a exibição. Quem tiver o link entra na sala: trate como senha.</p>
-      <div class="sy-linha"><input id="sy-link" readonly><button class="btn sm" id="sy-copiar">Copiar</button></div>
-      <p class="dica">Sem copiar o link: gere um PIN e digite no outro navegador (vale 5 minutos).</p>
-      <div class="sy-linha"><button class="btn" id="sy-gerar">Gerar PIN</button><code id="sy-pinv" class="hidden"></code></div>
+      <div id="sy-admin">
+        <p class="dica"><b>Link de admin</b>: edita a configuração e envia mídias. Guarde só para quem administra.</p>
+        <div class="sy-linha"><input id="sy-link-admin" class="oculto" readonly><button class="ico box2" data-ver="sy-link-admin" title="Mostrar link"></button><button class="btn sm" data-copiar="sy-link-admin">Copiar</button></div>
+        <p class="dica"><b>Link de exibição</b>: para as TVs. Só mostra: não abre a configuração, não mostra os endereços e não altera nada.</p>
+        <div class="sy-linha"><input id="sy-link-tv" class="oculto" readonly><button class="ico box2" data-ver="sy-link-tv" title="Mostrar link"></button><button class="btn sm" data-copiar="sy-link-tv">Copiar</button></div>
+        <p class="dica" id="sy-midias"></p>
+      </div>
+      <p class="dica hidden" id="sy-tv">Esta tela está no <b>modo exibição</b> da sala: só mostra o conteúdo. Para editar, abra o link de admin. Sair da sala apaga daqui a configuração e as mídias recebidas.</p>
       <div class="box-f"><button class="btn ghost sm" id="sy-sair">Sair da sala</button></div>
     </div>
   </div>
@@ -500,7 +502,8 @@ $("#m-apply").onclick = async () => {
 let escolhendo = null;  // item (link) que vai receber a midia escolhida; null = so gerenciar
 async function abrirMidia(item = null) {
   escolhendo = item;
-  $("#md-sub").textContent = item ? "Clique numa imagem ou vídeo para usar neste item, ou envie um novo." : "Imagens e vídeos guardados neste navegador (só você vê).";
+  $("#md-sub").textContent = (item ? "Clique numa imagem ou vídeo para usar neste item, ou envie um novo." : "Imagens e vídeos guardados neste navegador (só você vê).")
+    + (sala ? ` Em sala: as mídias usadas nos itens vão cifradas para as TVs ao salvar (até ${limites ? mb(limites.arquivo) : "10 MB"} cada; vídeos maiores, use um link).` : "");
   $("#midia .box").classList.toggle("escolher", !!item);
   abrirModal("#midia"); await listarMidia();
 }
@@ -632,7 +635,7 @@ const PAUSA_MAX = 5 * 60 * 1000;  // usando a area (login): rotacao parada; volt
 function criarArea(cell, links) {
   // dois slots: o proximo carrega escondido e entra com fade, sem tela branca na troca
   cell.innerHTML = `<div class="slot"></div><div class="slot"></div><button class="pausa">⏸ Em uso: rotação pausada · clique aqui para voltar</button>
-    <div class="bar"><b></b><span></span><em></em><button data-acao="ver" title="Mostrar endereço">${ICO.olho}</button><button data-acao="som" title="Ligar o som" class="hidden">${ICO.mudo}</button><button data-acao="recarregar" title="Atualizar esta área">${ICO.recarregar}</button><button data-acao="abrir" title="Abrir em nova aba (para fazer login)">${ICO.abrir}</button></div><div class="prog"></div>`;
+    <div class="bar"><b></b><span></span><em></em>${soVer() ? "" : `<button data-acao="ver" title="Mostrar endereço">${ICO.olho}</button>`}<button data-acao="som" title="Ligar o som" class="hidden">${ICO.mudo}</button><button data-acao="recarregar" title="Atualizar esta área">${ICO.recarregar}</button>${soVer() ? "" : `<button data-acao="abrir" title="Abrir em nova aba (para fazer login)">${ICO.abrir}</button>`}</div><div class="prog"></div>`;
   observador.observe(cell);
   const [s1, s2] = cell.querySelectorAll(".slot"), bar = cell.querySelector(".bar"), prog = cell.querySelector(".prog");
   const rodar = links.length > 1;
@@ -643,7 +646,7 @@ function criarArea(cell, links) {
   const mostrarBarra = () => {
     const l = links[i], bs = bar.querySelector('[data-acao="som"]'), bv = bar.querySelector('[data-acao="ver"]');
     bar.querySelector("span").textContent = verUrl ? l.url : "••••••••";
-    bv.innerHTML = verUrl ? ICO.olhoX : ICO.olho; bv.title = verUrl ? "Esconder endereço" : "Mostrar endereço";
+    if (bv) { bv.innerHTML = verUrl ? ICO.olhoX : ICO.olho; bv.title = verUrl ? "Esconder endereço" : "Mostrar endereço"; }
     bs.classList.toggle("hidden", !temSom(l)); bs.innerHTML = som ? ICO.som : ICO.mudo; bs.title = som ? "Tirar o som" : "Ligar o som";
   };
   const limpar = () => { timers.forEach(clearTimeout); timers = []; };
@@ -756,6 +759,7 @@ addEventListener("resize", () => document.querySelectorAll("#display .cell").for
 
 async function voltar() {
   if ($("#display").classList.contains("hidden")) return;
+  if (soVer()) { mostrarSala(); return abrirModal("#sync"); }  // tela de exibicao da sala: so a janela da sala (sair)
   try { await salvar("settings"); } catch (e) { toast("Não salvou o estado: " + e.message, "err"); }
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   telaConfig();
@@ -844,27 +848,69 @@ api("api/info", {cache: "no-store"}).then(i => {
 $("#cf-x").onclick = fecharModais;
 
 /* ---------- sala de sincronizacao (opcional): sem sala, nada disto roda ----------
-   Fluxo:
-   1. Criar sala: novaSala() gera "<id>.<chave>" (aleatorios). Fica em localStorage "rotativo-sala".
-   2. Cada salvar() chama enviarSala(): cifra a config com a chave (AES-256-GCM) e faz PUT api/sala/<id>.
-      O servidor guarda so esse blob opaco (em memoria) e repassa a quem esta ouvindo.
-   3. ouvirSala() abre um EventSource (SSE) em api/sala/<id>: recebe o blob atual e cada alteracao,
-      decifra aqui, aplica e grava no localStorage SEM chamar salvar() (senao reenviaria em loop).
-   4. Entrar em outro navegador:
-      - link da TV /tv#<id>.<chave>: o # nunca vai ao servidor; a TV entra e ja abre a exibicao;
-      - PIN: chavesDoPin(PIN) -> {id, chave} de um convite que contem a sala, cifrado, guardado 5 min no servidor.
-   O "mode" (configurar/exibir) nao viaja: cada tela decide o seu. Conflito: vale o ultimo que salvou. */
-// A configuracao (menos o modo, que e de cada tela) vai cifrada com a chave da sala; o servidor nao tem a chave.
+   Formato da sala (sempre depois do #, que o navegador nao manda ao servidor): "<id>.<chave>[.<admin>]".
+   - Admin (3 partes, link /#...): edita. Cada salvar() chama enviarSala(), que primeiro sobe as midias usadas
+     (cifradas, id = hash da chave + nome) e depois a configuracao cifrada, com o segredo de admin no cabecalho X-Admin.
+   - Exibicao (2 partes, link /tv#...): so ve. Nao abre a configuracao, nao mostra os enderecos e o servidor recusa
+     gravacao dela (falta o segredo de admin).
+   - Todos ouvem por SSE (ouvirSala): decifram aqui, aplicam sem chamar salvar() (senao reenviaria em loop) e baixam
+     as midias que faltam (baixarMidias) para o IndexedDB.
+   O "mode" (configurar/exibir) nao viaja: cada tela decide o seu. Conflito entre dois admins: vale o ultimo que salvou. */
 const CHAVE_SALA = "rotativo-sala";
-let sala = pref(CHAVE_SALA), fonte = null, tvLink = false, pinTimer = 0;
+let sala = pref(CHAVE_SALA), fonte = null, tvLink = false;
 if (sala && !SALA.test(sala)) sala = null;
 const partesSala = () => sala.split(".");
+const soVer = () => !!sala && !salaAdmin(sala);  // tela de exibicao da sala: sem configuracao
 const semModo = c => ({layout: c.layout, tela: c.tela, quadrants: c.quadrants});
+const midiasUsadas = c => [...new Set(c.quadrants.flatMap(q => q.links).map(l => l.url).filter(u => /^midia\//.test(u)).map(u => u.slice(6)))];
+const MIME = {png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", avif: "image/avif",
+              bmp: "image/bmp", mp4: "video/mp4", m4v: "video/mp4", webm: "video/webm", ogv: "video/ogg", mov: "video/quicktime"};
+const mb = n => (n / 2 ** 20).toLocaleString(undefined, {maximumFractionDigits: 1}) + " MB";
+let limites = null;  // {arquivo, sala} em bytes, vem do servidor
+
+// sobe as midias usadas que a sala ainda nao tem e apaga da sala as que ninguem usa mais (so admin)
+async function enviarMidias(id, k, admin) {
+  const info = await api(`api/midia/${id}`, {cache: "no-store"}); limites = info.limites;
+  const usados = new Set(), grandes = [];
+  for (const nome of midiasUsadas(cfg)) {
+    const mid = await idMidia(k, nome); usados.add(mid);
+    if (info.lista[mid]) continue;
+    const item = await loja("readonly", st => st.get(nome));
+    if (!item) continue;  // este navegador nao tem o arquivo
+    if (item.blob.size > limites.arquivo) { grandes.push(nome); continue; }
+    toast(`Enviando ${nome.replace(/^\d+-/, "")} para a sala…`);
+    await api(`api/midia/${id}/${mid}`, {method: "PUT", headers: {"X-Admin": admin}, body: await cifrarBytes(k, new Uint8Array(await item.blob.arrayBuffer()))});
+  }
+  for (const mid of Object.keys(info.lista)) if (!usados.has(mid)) fetch(`api/midia/${id}/${mid}`, {method: "DELETE", headers: {"X-Admin": admin}}).catch(() => {});
+  if (grandes.length) toast(`${grandes.length} mídia(s) maior(es) que ${mb(limites.arquivo)} não foram para a sala: use um link (YouTube ou .mp4)`, "err");
+}
 async function enviarSala() {
-  if (!sala) return;
-  const [id, k] = partesSala();
-  try { await api(`api/sala/${id}`, {method: "PUT", body: await cifrar(k, semModo(cfg))}); }
+  if (!sala || soVer()) return;
+  const [id, k, admin] = partesSala();
+  try { await enviarMidias(id, k, admin); } catch (e) { toast("Mídias não sincronizaram: " + e.message, "err"); }  // a configuracao vai mesmo assim
+  try { await api(`api/sala/${id}`, {method: "PUT", headers: {"X-Admin": admin}, body: await cifrar(k, semModo(cfg))}); }
   catch (e) { toast("Não sincronizou: " + e.message, "err"); }
+  if (!$("#sync").classList.contains("hidden")) mostrarSala();  // janela aberta: atualiza o uso de midias
+}
+// baixa e decifra as midias da configuracao que este navegador ainda nao tem
+async function baixarMidias() {
+  if (!sala) return;
+  const [id, k] = partesSala(); let novas = 0, faltam = 0;
+  for (const nome of midiasUsadas(cfg)) {
+    try {
+      if (await loja("readonly", st => st.getKey(nome)) !== undefined) continue;
+      const r = await fetch(`api/midia/${id}/${await idMidia(k, nome)}`, {cache: "no-store"});
+      if (!r.ok) { faltam++; continue; }
+      const blob = new Blob([await decifrarBytes(k, await r.arrayBuffer())], {type: MIME[nome.split(".").pop()] || ""});
+      await loja("readwrite", st => st.put({nome, blob, tipo: tipoMidia(nome), tamanho: blob.size, data: Date.now(), sala: id}));
+      novas++;
+    } catch { faltam++; }
+  }
+  if (novas) { await lerBiblioteca(); mostrarTela(); }
+  if (faltam) toast(`${faltam} mídia(s) ainda não estão na sala: o admin precisa salvar de novo no navegador que tem o arquivo`, "err");
+}
+function mostrarTela() {
+  if (soVer() || cfg.mode === "display" && temLinks(cfg)) telaExibicao(); else telaConfig();
 }
 function ouvirSala() {
   if (fonte) fonte.close();
@@ -875,64 +921,62 @@ function ouvirSala() {
   fonte.onopen = fonte.onerror = mostrarSala;  // o EventSource reconecta sozinho se a rede ou o servidor cair
   fonte.onmessage = async e => {
     let novo;
-    try { novo = normalizar({...await decifrar(k, e.data), mode: tvLink ? "display" : cfg.mode}); }
+    try { novo = normalizar({...await decifrar(k, e.data), mode: tvLink || soVer() ? "display" : cfg.mode}); }
     catch { return toast("Chegou uma configuração que não abre com a chave desta sala", "err"); }
     const veioDoLink = tvLink; tvLink = false;
-    if (JSON.stringify(novo) === JSON.stringify(cfg)) return;  // eco do proprio envio
-    cfg = novo;
-    try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); } catch {}
-    if (cfg.mode === "display" && temLinks(cfg)) telaExibicao(); else telaConfig();
-    toast(veioDoLink ? "Entrou na sala" : "Configuração atualizada pela sala");
+    if (JSON.stringify(novo) !== JSON.stringify(cfg)) {  // igual = eco do proprio envio
+      cfg = novo;
+      try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); } catch {}
+      mostrarTela();
+      toast(veioDoLink ? "Entrou na sala" : "Configuração atualizada pela sala");
+    }
+    baixarMidias();
   };
 }
-function entrarSala(s, enviar) {
-  sala = s; pref(CHAVE_SALA, s);
-  if (enviar) enviarSala();
-  ouvirSala();
-}
-function mostrarSala() {
-  const on = !!sala, b = $("#b-sync");
+async function mostrarSala() {
+  const on = !!sala, b = $("#b-sync"), tv = soVer();
   b.classList.toggle("on", on); $("#b-sync-t").textContent = on ? "Em sala" : "Sincronizar";
   $("#sy-fora").classList.toggle("hidden", on); $("#sy-dentro").classList.toggle("hidden", !on);
   if (!on) return;
-  $("#sy-link").value = new URL("tv#" + sala, location.href).href;
-  $("#sy-status").textContent = fonte && fonte.readyState === 1 ? "● Conectado à sala: alterações salvas aqui vão para as outras TVs." : "○ Reconectando à sala…";
+  $("#sy-admin").classList.toggle("hidden", tv); $("#sy-tv").classList.toggle("hidden", !tv);
+  $("#sy-status").textContent = fonte && fonte.readyState === 1
+    ? (tv ? "● Conectado à sala (só exibição)." : "● Conectado à sala: alterações salvas aqui vão para as TVs.") : "○ Reconectando à sala…";
+  if (tv) return;
+  $("#sy-link-admin").value = new URL("./#" + sala, location.href).href.replace(/\/tv\/?#/, "/#");
+  $("#sy-link-tv").value = new URL("tv#" + salaExibicao(sala), new URL("./", location.href)).href;
+  document.querySelectorAll("#sync [data-ver]").forEach(v => { const oc = $("#" + v.dataset.ver).classList.contains("oculto"); v.innerHTML = oc ? ICO.olho : ICO.olhoX; });
+  try {
+    const i = await api(`api/midia/${partesSala()[0]}`, {cache: "no-store"}); limites = i.limites;
+    $("#sy-midias").textContent = `Mídias na sala: ${Object.keys(i.lista).length} arquivo(s), ${bytes(i.usado)} de ${mb(i.limites.sala)}. Limite por arquivo: ${mb(i.limites.arquivo)}. Vídeos maiores: use um link (YouTube ou .mp4).`;
+  } catch {}
 }
 $("#b-sync").onclick = () => { mostrarSala(); abrirModal("#sync"); };
 $("#sy-x").onclick = fecharModais;
-$("#sy-criar").onclick = () => { entrarSala(novaSala(), true); toast("Sala criada"); };
-$("#sy-entrar").onclick = async () => {
-  const pin = $("#sy-pin").value.replace(/\D/g, "");
-  if (pin.length !== 6) return toast("Digite os 6 dígitos do PIN", "err");
-  const b = $("#sy-entrar"); b.disabled = true;
-  try {
-    const p = await chavesDoPin(pin), {blob} = await api(`api/pin/${p.id}`, {cache: "no-store"});
-    const {sala: s} = await decifrar(p.chave, blob);
-    if (!SALA.test(s)) throw new Error("convite inválido");
-    $("#sy-pin").value = ""; entrarSala(s, false); toast("Entrou na sala");
-  } catch (e) { toast("Não entrou: " + (e.name === "OperationError" ? "PIN errado" : e.message), "err"); }
-  finally { b.disabled = false; }
-};
-$("#sy-pin").onkeydown = e => { if (e.key === "Enter") $("#sy-entrar").click(); };
-$("#sy-copiar").onclick = async () => { try { await navigator.clipboard.writeText($("#sy-link").value); toast("Link copiado"); } catch { $("#sy-link").select(); toast("Selecionado: use Ctrl+C"); } };
-$("#sy-gerar").onclick = async () => {
-  const b = $("#sy-gerar"), v = $("#sy-pinv"); b.disabled = true;
-  try {
-    const pin = novoPin(), p = await chavesDoPin(pin);
-    await api(`api/pin/${p.id}`, {method: "PUT", body: await cifrar(p.chave, {sala})});
-    v.textContent = pin; v.classList.remove("hidden");
-    clearTimeout(pinTimer); pinTimer = setTimeout(() => v.classList.add("hidden"), 5 * 60e3);
-  } catch (e) { toast("Não gerou o PIN: " + e.message, "err"); }
-  finally { b.disabled = false; }
-};
-$("#sy-sair").onclick = () => {
+$("#sy-criar").onclick = () => { sala = novaSala(); pref(CHAVE_SALA, sala); enviarSala(); ouvirSala(); toast("Sala criada: compartilhe o link de exibição com as TVs"); };
+$("#sync").addEventListener("click", async e => {
+  const v = e.target.closest("[data-ver]"), c = e.target.closest("[data-copiar]");
+  if (v) { const inp = $("#" + v.dataset.ver); inp.classList.toggle("oculto"); return mostrarSala(); }
+  if (!c) return;
+  const inp = $("#" + c.dataset.copiar);
+  try { await navigator.clipboard.writeText(inp.value); toast("Link copiado"); } catch { inp.classList.remove("oculto"); inp.select(); toast("Selecionado: use Ctrl+C"); }
+});
+$("#sy-sair").onclick = async () => {
+  const tv = soVer(), usadas = midiasUsadas(cfg);
   sala = null; try { localStorage.removeItem(CHAVE_SALA); } catch {}
-  $("#sy-pinv").classList.add("hidden"); ouvirSala(); toast("Saiu da sala: a configuração continua neste navegador");
+  if (tv) {  // tela so de exibicao: nao leva a configuracao nem as midias da sala embora
+    cfg = padrao(); try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); } catch {}
+    for (const nome of usadas) { try { await loja("readwrite", st => st.delete(nome)); } catch {} URL.revokeObjectURL(blobs.get("midia/" + nome)); blobs.delete("midia/" + nome); }
+  }
+  fecharModais(); ouvirSala(); mostrarTela();
+  toast(tv ? "Saiu da sala: a configuração dela foi apagada desta tela" : "Saiu da sala: a configuração continua neste navegador");
 };
-// link da TV: /tv#<id>.<chave> (o # nunca vai para o servidor)
-if (/\/tv\/?$/.test(location.pathname) && SALA.test(location.hash.slice(1))) {
-  if (location.hash.slice(1) !== sala) tvLink = true;
-  sala = location.hash.slice(1); pref(CHAVE_SALA, sala);
+// links da sala: /#<id>.<chave>.<admin> (admin) ou /tv#<id>.<chave> (exibicao). O # nunca vai para o servidor;
+// depois de lido sai da barra de endereco (fica guardado neste navegador), para nao ficar a vista nem no historico.
+if (SALA.test(location.hash.slice(1))) {
+  const s = location.hash.slice(1);
+  if (s !== sala) tvLink = !salaAdmin(s);
+  sala = s; pref(CHAVE_SALA, sala);
+  history.replaceState(null, "", location.pathname + location.search);
 }
 
 /* ---------- retomada: abre no ultimo estado guardado neste navegador ---------- */
@@ -940,7 +984,7 @@ if (/\/tv\/?$/.test(location.pathname) && SALA.test(location.hash.slice(1))) {
   try { const g = localStorage.getItem(CHAVE); if (g) cfg = normalizar(JSON.parse(g)); }
   catch (e) { toast("Não leu a configuração guardada (" + e.message + "): usando uma vazia", "err"); }
   try { await Promise.race([lerBiblioteca(), new Promise(ok => setTimeout(ok, 3000))]); } catch {}  // nunca deixa a tela em branco esperando  // sem IndexedDB (janela anonima de alguns navegadores): so os links funcionam
-  if (cfg.mode === "display" && temLinks(cfg)) telaExibicao(); else telaConfig();
+  mostrarTela();
   ouvirSala();
 })();
 </script>

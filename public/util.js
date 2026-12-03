@@ -248,10 +248,15 @@
   function b64(u8) { let s = ""; for (const x of u8) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   const deB64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
   const aleatorio = n => crypto.getRandomValues(new Uint8Array(n));
-  // sala = "<id>.<chave>": o id (16 bytes) e o endereco no servidor; a chave (32 bytes) nunca sai do navegador
-  // (no link da TV ela vai depois do #, que o navegador nao envia ao servidor)
-  const SALA = /^[\w-]{22}\.[\w-]{43}$/;
-  const novaSala = () => b64(aleatorio(16)) + "." + b64(aleatorio(32));
+  // sala = "<id>.<chave>[.<admin>]", sempre depois do # do link (o navegador nao envia essa parte ao servidor):
+  //   id    (16 bytes) endereco da sala no servidor
+  //   chave (32 bytes) AES-256 que cifra e decifra tudo; nunca sai do navegador
+  //   admin (32 bytes) so no link de admin: autoriza gravar. O servidor guarda o hash e confere, mas sem a chave nao le nada.
+  // Link de exibicao = id.chave (ve a sala); link de admin = id.chave.admin (edita).
+  const SALA = /^[\w-]{22}\.[\w-]{43}(\.[\w-]{43})?$/;
+  const novaSala = () => [16, 32, 32].map(n => b64(aleatorio(n))).join(".");
+  const salaExibicao = s => s.split(".").slice(0, 2).join(".");
+  const salaAdmin = s => s.split(".").length === 3;
   const chaveAes = (k, uso) => crypto.subtle.importKey("raw", deB64(k), "AES-GCM", false, [uso]);
   async function cifrar(chave, obj) {
     const iv = aleatorio(12);
@@ -263,17 +268,23 @@
     const p = await crypto.subtle.decrypt({name: "AES-GCM", iv: deB64(iv)}, await chaveAes(chave, "decrypt"), deB64(c));
     return JSON.parse(new TextDecoder().decode(p));
   }
-  // PIN de 6 digitos: so para parear (o convite vale 5 min). PBKDF2 gera 48 bytes: 16 = endereco do convite, 32 = chave dele.
-  // O salt e fixo porque quem entra so conhece o PIN.
-  const novoPin = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
-  async function chavesDoPin(pin) {
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveBits"]);
-    const b = new Uint8Array(await crypto.subtle.deriveBits(
-      {name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("rotativo-move/pin/v1"), iterations: 600000}, base, 384));
-    return {id: b64(b.slice(0, 16)), chave: b64(b.slice(16))};
+  // Midia da sala: o arquivo inteiro cifrado em binario (iv de 12 bytes + dados), sem base64 para nao inchar 33%
+  async function cifrarBytes(chave, dados) {
+    const iv = aleatorio(12), c = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv}, await chaveAes(chave, "encrypt"), dados));
+    const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12); return out;
+  }
+  async function decifrarBytes(chave, dados) {
+    const u = new Uint8Array(dados);
+    return new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: u.slice(0, 12)}, await chaveAes(chave, "decrypt"), u.slice(12)));
+  }
+  // id da midia no servidor: hash da chave da sala + nome do arquivo. Quem esta na sala calcula o mesmo id;
+  // o servidor nao descobre o nome ("logo-da-empresa.png") nem liga o mesmo arquivo entre salas diferentes.
+  async function idMidia(chave, nome) {
+    return b64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(chave + "/" + nome))).slice(0, 16));
   }
 
-  const api = {SALA, novaSala, cifrar, decifrar, novoPin, chavesDoPin, normalizar, padrao, nomeMidia, traduzir, proximoZoom, paraEmbed, lerTempo, mostrarTempo, urlOk, tipoMidia, encaixe, paraYaml, lerYaml, lerConfigTexto};
+
+  const api = {SALA, novaSala, salaExibicao, salaAdmin, cifrar, decifrar, cifrarBytes, decifrarBytes, idMidia, normalizar, padrao, nomeMidia, traduzir, proximoZoom, paraEmbed, lerTempo, mostrarTempo, urlOk, tipoMidia, encaixe, paraYaml, lerYaml, lerConfigTexto};
   if (typeof module !== "undefined") module.exports = api;
   else Object.assign(raiz, api);
 })(this);

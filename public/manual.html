@@ -115,7 +115,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
     <li>Depois, clique numa imagem ou vídeo da biblioteca para usar no item.</li>
     <li>Ao escolher um <b>vídeo</b>, o tempo na tela vira a duração dele, para o vídeo passar inteiro.</li>
     <li>Os vídeos tocam <b>sem som</b> e em loop. Os navegadores bloqueiam o som automático.</li>
-    <li>As mídias ficam guardadas <b>neste navegador</b>. Elas não vão para o servidor nem para o arquivo exportado.</li>
+    <li>As mídias ficam guardadas <b>neste navegador</b>. Elas não vão para o arquivo exportado. Só vão para o servidor, cifradas, se você estiver numa sala de sincronização.</li>
   </ul>
 
   <h2 id="exibir">Modo exibição</h2>
@@ -148,7 +148,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
   <ol>
     <li>No seu computador: <b>Importar / Exportar → Baixar arquivo</b>. Isso gera um <code>.yml</code>.</li>
     <li>Na TV, abra o painel e vá em <b>Importar / Exportar → Abrir arquivo…</b> (ou cole o conteúdo). Depois clique em <b>Aplicar e salvar</b>.</li>
-    <li>Imagens e vídeos <b>não vão no arquivo</b>: envie-os de novo pela <b>Mídia</b> na TV e escolha cada um no item de novo.</li>
+    <li>Imagens e vídeos <b>não vão no arquivo</b>: envie-os de novo pela <b>Mídia</b> na TV e escolha cada um no item de novo. Ou use uma <a href="#sync">sala de sincronização</a>, que leva as mídias junto.</li>
   </ol>
   <p>O arquivo também serve de <b>backup</b>. Ele é um texto simples (YAML) que dá para editar à mão:</p>
 <pre><code>layout: 2
@@ -166,22 +166,32 @@ quadrants:
     duration: 300</code></pre>
 
   <h2 id="sync">Sincronizar várias TVs (salas)</h2>
-  <p>Com uma sala, cada <b>Salvar</b> feito num navegador chega sozinho às outras TVs da sala em menos de um segundo.</p>
+  <p>Com uma sala, cada <b>Salvar</b> do administrador chega sozinho às TVs em menos de um segundo, junto com as imagens e vídeos usados.</p>
   <ol>
-    <li>No computador, clique em <b>Sincronizar → Criar sala com a configuração atual</b>.</li>
-    <li>Para levar a sala à TV, escolha um jeito:
+    <li>No seu computador, clique em <b>Sincronizar → Criar sala com a configuração atual</b>.</li>
+    <li>A janela mostra dois links, mascarados (●●●●). Use o 👁 para ver e o botão <b>Copiar</b>:
       <ul>
-        <li><b>Link da TV:</b> copie o link e abra-o no navegador da TV. Ela entra na sala e já começa a exibição. Deixe o link salvo como favorito.</li>
-        <li><b>PIN:</b> clique em <b>Gerar PIN</b>. Na TV, vá em <b>Sincronizar</b>, digite os 6 dígitos e clique em <b>Entrar na sala</b>. O PIN vale 5 minutos.</li>
+        <li><b>Link de admin:</b> edita a configuração e envia mídias. Guarde só para quem administra. Abra em outro computador para editar de lá.</li>
+        <li><b>Link de exibição:</b> para as TVs. Abra no navegador da TV: ela entra na sala e já começa a exibição.</li>
       </ul></li>
-    <li>Ao entrar na sala, a configuração da TV é trocada pela da sala.</li>
+    <li>Depois, edite e clique em <b>Salvar</b> no navegador de admin. As TVs atualizam sozinhas.</li>
   </ol>
+  <table>
+    <tr><th></th><th>Admin</th><th>Exibição (TV)</th></tr>
+    <tr><td>Ver o painel</td><td>✔</td><td>✔</td></tr>
+    <tr><td>Abrir a configuração</td><td>✔</td><td>✖ (⚙ ou Esc só abre a janela da sala, para sair)</td></tr>
+    <tr><td>Ver os endereços (👁) e abrir em nova aba</td><td>✔</td><td>✖</td></tr>
+    <tr><td>Alterar a sala ou enviar mídias</td><td>✔</td><td>✖</td></tr>
+    <tr><td>Ao sair da sala</td><td>a configuração fica</td><td>a configuração e as mídias da sala são apagadas da TV</td></tr>
+  </table>
+  <p><b>Imagens e vídeos na sala:</b></p>
   <ul>
-    <li>Cada tela continua com o seu modo: uma pode estar configurando enquanto as outras exibem.</li>
-    <li>Imagens e vídeos enviados pela <b>Mídia</b> não vão junto. Envie o arquivo em cada TV ou use um link.</li>
-    <li>O link e o PIN dão acesso à configuração da sala. Trate os dois como senha.</li>
-    <li><b>Sair da sala</b> desliga a sincronização. A configuração continua no navegador.</li>
+    <li>As mídias usadas nos itens vão para as TVs ao <b>Salvar</b>, cifradas.</li>
+    <li>Limite: <b>10 MB por arquivo</b> e <b>100 MB por sala</b>. A janela <b>Sincronizar</b> mostra quanto a sala já usa.</li>
+    <li>Arquivo maior que o limite não vai e aparece um aviso. Para vídeos grandes, use um link (YouTube ou um .mp4 hospedado).</li>
+    <li>Se o servidor reiniciar, as TVs continuam exibindo o que já têm. O próximo <b>Salvar</b> do admin manda tudo de novo.</li>
   </ul>
+  <div class="box ok">🔒 Os dois links são a chave da sala: quem tem o de exibição vê, e quem tem o de admin edita. Trate os dois como senha. Ao abrir, o link sai da barra de endereço e fica guardado só naquele navegador.</div>
 
   <h2 id="privacidade">Privacidade: seus dados ficam com você</h2>
   <p>Links, imagens e vídeos ficam guardados <b>só no navegador</b> em que você cadastrou. O servidor apenas entrega a página e não recebe nada do que você configura.</p>
@@ -189,7 +199,7 @@ quadrants:
     <li>Outra pessoa que abrir o mesmo endereço vê o painel <b>vazio</b>.</li>
     <li>Outro navegador, outra TV ou uma aba anônima também abrem vazios.</li>
     <li>Limpar os dados do site no navegador apaga a configuração. Exporte um backup antes.</li>
-    <li>Numa sala de sincronização, a configuração é <b>cifrada no navegador</b> antes de sair. O servidor só repassa dados embaralhados, sem a chave, e guarda tudo apenas em memória. A chave vai no link depois do <code>#</code>, parte que o navegador nunca envia ao servidor.</li>
+    <li>Numa sala de sincronização, a configuração é <b>cifrada no navegador</b> antes de sair, junto com as mídias. O servidor só guarda dados embaralhados, em memória: nem quem administra o servidor consegue ver links, imagens ou vídeos sem o link da sala.</li>
   </ul>
 
   <h2 id="rede">Dashboards da rede local quando o painel está num domínio https</h2>
@@ -326,22 +336,32 @@ quadrants:
   <p>The file is also a <b>backup</b>. It is plain text (YAML) you can edit by hand. See the example in the Portuguese version; the keys are the same.</p>
 
   <h2 id="sync-en">Sync several TVs (rooms)</h2>
-  <p>With a room, every <b>Save</b> made in one browser reaches the other TVs in the room by itself in under a second.</p>
+  <p>With a room, every <b>Save</b> by the admin reaches the TVs by itself in under a second, together with the images and videos in use.</p>
   <ol>
     <li>On your computer, click <b>Sync → Create room with the current settings</b>.</li>
-    <li>To take the room to the TV, pick one way:
+    <li>The window shows two masked links (●●●●). Use 👁 to see them and <b>Copy</b>:
       <ul>
-        <li><b>TV link:</b> copy the link and open it in the TV browser. It joins the room and starts the display. Save the link as a bookmark.</li>
-        <li><b>PIN:</b> click <b>Generate PIN</b>. On the TV, go to <b>Sync</b>, type the 6 digits and click <b>Join room</b>. The PIN is valid for 5 minutes.</li>
+        <li><b>Admin link:</b> edits the settings and uploads media. Keep it for admins only. Open it on another computer to edit from there.</li>
+        <li><b>Display link:</b> for the TVs. Open it in the TV browser: it joins the room and starts the display.</li>
       </ul></li>
-    <li>When it joins, the TV's settings are replaced by the room's.</li>
+    <li>From then on, edit and click <b>Save</b> in the admin browser. The TVs update by themselves.</li>
   </ol>
+  <table>
+    <tr><th></th><th>Admin</th><th>Display (TV)</th></tr>
+    <tr><td>See the panel</td><td>✔</td><td>✔</td></tr>
+    <tr><td>Open the settings</td><td>✔</td><td>✖ (⚙ or Esc only opens the room window, to leave)</td></tr>
+    <tr><td>See the addresses (👁) and open in a new tab</td><td>✔</td><td>✖</td></tr>
+    <tr><td>Change the room or upload media</td><td>✔</td><td>✖</td></tr>
+    <tr><td>When leaving the room</td><td>the settings stay</td><td>the room's settings and media are erased from the TV</td></tr>
+  </table>
+  <p><b>Images and videos in the room:</b></p>
   <ul>
-    <li>Each screen keeps its own mode: one can be editing while the others display.</li>
-    <li>Images and videos uploaded through <b>Media</b> are not included. Upload the file on each TV or use a link.</li>
-    <li>The link and the PIN give access to the room's settings. Treat both like a password.</li>
-    <li><b>Leave room</b> turns sync off. The settings stay in the browser.</li>
+    <li>Media used in the items go to the TVs on <b>Save</b>, encrypted.</li>
+    <li>Limit: <b>10 MB per file</b> and <b>100 MB per room</b>. The <b>Sync</b> window shows how much the room uses.</li>
+    <li>A file over the limit is not sent and a warning shows. For big videos, use a link (YouTube or a hosted .mp4).</li>
+    <li>If the server restarts, the TVs keep showing what they have. The admin's next <b>Save</b> sends everything again.</li>
   </ul>
+  <div class="box ok">🔒 Both links are the room key: the display link sees, and the admin link edits. Treat both like a password. Once opened, the link leaves the address bar and is kept only in that browser.</div>
 
   <h2 id="privacy">Privacy: your data stays with you</h2>
   <p>Links, images and videos are stored <b>only in the browser</b> where you added them. The server only delivers the page and receives nothing you configure.</p>
@@ -349,7 +369,7 @@ quadrants:
     <li>Anyone else opening the same address sees an <b>empty</b> panel.</li>
     <li>Another browser, another TV or a private window also open empty.</li>
     <li>Clearing site data in the browser erases the settings. Export a backup first.</li>
-    <li>In a sync room, settings are <b>encrypted in the browser</b> before leaving. The server only relays scrambled data, without the key, and keeps everything in memory only. The key goes in the link after the <code>#</code>, a part the browser never sends to the server.</li>
+    <li>In a sync room, settings are <b>encrypted in the browser</b> before leaving, together with the media. The server only keeps scrambled data, in memory: not even whoever runs the server can see links, images or videos without the room link.</li>
   </ul>
 
   <h2 id="lan">Local network dashboards when the panel is on an https domain</h2>
