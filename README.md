@@ -67,9 +67,10 @@ Manual para quem usa (passo a passo, login nos dashboards, problemas comuns): `/
 1. **Configuração:**
    - escolha o layout: 1 área, 2 lado a lado, 1 grande + 2 empilhadas, ou 2×2;
    - em cada área, adicione links com nome (opcional), URL e tempo na tela (mínimo 5 s; aceita `30s`, `5m`, `1h30m` ou `1:30`), e reordene com ↑ ↓;
+   - os links já salvos aparecem mascarados (●●●●), como senha, porque podem ter token. O 👁 ao lado mostra aquele link até a página recarregar. Um item novo fica visível enquanto você digita;
    - **Salvar** grava neste navegador;
    - **Iniciar exibição** grava e abre o modo kiosk.
-2. **Exibição:** mova o mouse para ver, em cada área, o nome, a URL e o progresso até a troca, além dos botões de tela cheia (tecla **F**) e de configuração (tecla **Esc**). Com o mouse parado, tudo some e o cursor também.
+2. **Exibição:** mova o mouse para ver, em cada área, o nome, a URL (escondida; 👁 mostra) e o progresso até a troca, além dos botões de tela cheia (tecla **F**) e de configuração (tecla **Esc**). Com o mouse parado, tudo some e o cursor também.
 
 ## Enquadramento (dashboards inteiros em 2, 3 ou 4 áreas)
 

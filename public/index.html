@@ -73,6 +73,7 @@ button{cursor:pointer;border:0;background:none}
 .tag{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--panel3);color:var(--mut);letter-spacing:.03em}
 .tag.imagem{background:#2fbf7122;color:var(--green)}.tag.video{background:#f5b84a22;color:var(--amber)}.tag.youtube{background:#f0566a22;color:var(--red)}
 .inline{display:flex;gap:6px}
+.oculto{-webkit-text-security:disc;text-security:disc}  /* link escondido como senha, sem virar type=password (o gerenciador de senhas nao oferece salvar) */
 input{height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);transition:border-color var(--t),background var(--t);width:100%;font-size:14px;min-width:0}
 input:hover{border-color:var(--line2)}input:focus{border-color:var(--blue);background:#0e1420;outline:none}
 input.bad{border-color:var(--red)}
@@ -378,6 +379,10 @@ function desenharEnquadramento() {
 $("#seg-res").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { cfg.tela.resolucao = b.dataset.v; desenharEnquadramento(); } });
 $("#seg-aj").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) { cfg.tela.ajuste = b.dataset.v; desenharEnquadramento(); } });
 
+// Links escondidos na configuracao (podem ter token/senha e a tela pode estar a vista). O olho mostra so aquele item;
+// item novo ou recem-mostrado fica visivel ate a pagina recarregar.
+const linksVistos = new WeakSet();
+const linkOculto = l => !!l.url && !linksVistos.has(l);
 function desenharAreas() {
   $("#areas").innerHTML = cfg.quadrants.slice(0, cfg.layout).map((q, a) => `<article class="area">
     <div class="area-h"><span class="num">${a + 1}</span><h3>Área ${a + 1}</h3><small>${q.links.length} ${q.links.length === 1 ? "item" : "itens"}</small></div>
@@ -389,7 +394,8 @@ function desenharAreas() {
           <button class="ico" data-op="down" title="Descer" ${i < q.links.length - 1 ? "" : "disabled"}>${ICO.down}</button>
           <button class="ico del" data-op="del" title="Remover">${ICO.del}</button></div>
         <div class="f url"><label>Link ou mídia ${l.url ? `<span class="tag ${rotulo(l.url)}">${TAG[rotulo(l.url)]}</span>` : ""}</label>
-          <div class="inline"><input data-k="url" value="${esc(l.url)}" placeholder="http://192.168.0.10/zabbix  ou escolha uma mídia →" class="${l.url && !urlOk(l.url) ? "bad" : ""}">
+          <div class="inline"><input data-k="url" value="${esc(l.url)}" placeholder="http://192.168.0.10/zabbix  ou escolha uma mídia →" autocomplete="off" spellcheck="false" class="${l.url && !urlOk(l.url) ? "bad" : ""} ${linkOculto(l) ? "oculto" : ""}">
+          <button class="ico box2" data-op="ver" title="${linkOculto(l) ? "Mostrar link" : "Esconder link"}">${linkOculto(l) ? ICO.olho : ICO.olhoX}</button>
           <button class="ico box2" data-op="midia" title="Escolher ou enviar imagem / vídeo">${ICO.midia}</button></div></div>
       </div>`).join("") : `<div class="vazio-l">Nada nesta área ainda.</div>`}</div>
     <button class="btn add" data-add="${a}">${ICO.plus}Adicionar item</button></article>`).join("");
@@ -420,12 +426,19 @@ $("#areas").addEventListener("focusout", e => {
 $("#areas").addEventListener("click", e => {
   const add = e.target.closest("[data-add]");
   if (add) {
-    const a = Number(add.dataset.add); cfg.quadrants[a].links.push({title: "", url: "", duration: 15, zoom: 100}); desenharAreas();
+    const a = Number(add.dataset.add), novo = {title: "", url: "", duration: 15, zoom: 100};
+    cfg.quadrants[a].links.push(novo); linksVistos.add(novo); desenharAreas();
     const ins = document.querySelectorAll(`.link[data-a="${a}"] input[data-k="url"]`); ins[ins.length - 1]?.focus(); return;
   }
   const op = e.target.closest("[data-op]"); if (!op) return;
   const row = op.closest(".link"), ls = cfg.quadrants[row.dataset.a].links, i = Number(row.dataset.i);
   if (op.dataset.op === "midia") return abrirMidia(ls[i]);
+  if (op.dataset.op === "ver") {  // so alterna este campo, sem redesenhar (nao perde o que esta sendo digitado)
+    const inp = row.querySelector('input[data-k="url"]'), mostrar = inp.classList.contains("oculto");
+    if (mostrar) linksVistos.add(ls[i]); else linksVistos.delete(ls[i]);
+    inp.classList.toggle("oculto", !mostrar); op.innerHTML = mostrar ? ICO.olhoX : ICO.olho; op.title = mostrar ? "Esconder link" : "Mostrar link";
+    return;
+  }
   if (op.dataset.op === "del") ls.splice(i, 1);
   else { const j = op.dataset.op === "up" ? i - 1 : i + 1; [ls[i], ls[j]] = [ls[j], ls[i]]; }
   desenharAreas();
