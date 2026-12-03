@@ -227,6 +227,8 @@ O servidor não guarda nada legível de quem usa: cada navegador tem os seus pr�
 - **Tamanho das áreas:** com o mouse em movimento aparecem as divisórias entre as áreas; arraste para aumentar ou diminuir (fica salvo). Duplo clique volta ao padrão.
 - **Barra e progresso:** só aparecem com o mouse em movimento; a troca acontece sozinha no tempo definido, sem aviso na tela.
 - **Navegar / fazer login num painel:** clique na área (com o mouse parado há um tempo, o 1º clique seleciona a área e o seguinte já cai no campo) e use normalmente. A rotação daquela área pausa enquanto você usa; o selo amarelo "⏸ Em uso" volta à rotação (sozinha após 5 min).
+- **Endereço escondido:** a barra mostra `••••••••` no lugar do link, porque a TV fica à vista de todos e o link pode ter token ou senha. O 👁 mostra o link e esconde de novo, só naquela área e só até trocar a tela.
+- **Som:** vídeos enviados e do YouTube começam sem som, porque o navegador só deixa tocar sozinho no mudo. O botão 🔇/🔊 aparece na barra quando o item tem áudio. Ao ligar, aquela área continua com som nos próximos vídeos até alguém desligar. O vídeo enviado não recomeça; o YouTube recarrega com som. Páginas comuns, como dashboards, não têm esse botão.
 - **Botões de cada área** (na barra de baixo): ↻ atualiza a área; ↗ abre o link numa aba nova. Use a aba nova para fazer login quando o sistema não deixa entrar dentro do iframe; depois de logado, atualize a área.
 - Login dentro do iframe depende do sistema: Grafana precisa de `allow_embedding = true` (e `cookie_samesite = none` + HTTPS se o painel estiver em outro domínio); Zabbix precisa liberar o X-Frame-Options em *Administração → Geral → Outros*.
 

@@ -61,7 +61,7 @@ var EN = {
   "o navegador não deixou guardar ({})": "the browser did not allow saving ({})",
   "Na exibição, arraste as divisórias entre as áreas para aumentar ou diminuir cada uma (duplo clique volta ao padrão).":
     "On display, drag the dividers between areas to make each one bigger or smaller (double-click restores the default).",
-  "Arraste para mudar o tamanho": "Drag to resize", "Atualizar esta área": "Reload this area", "Abrir em nova aba (para fazer login)": "Open in a new tab (to log in)",
+  "Arraste para mudar o tamanho": "Drag to resize", "Atualizar esta área": "Reload this area", "Mostrar endereço": "Show address", "Esconder endereço": "Hide address", "Ligar o som": "Turn sound on", "Tirar o som": "Mute", "Abrir em nova aba (para fazer login)": "Open in a new tab (to log in)",
   "☕ Me pague um café": "☕ Buy me a coffee", "Gostou do painel? Qualquer valor ajuda a manter o projeto.": "Like the panel? Any amount helps keep the project going.",
   "Cartão, Apple Pay ou Google Pay": "Card, Apple Pay or Google Pay", "Copiar chave": "Copy key", "Chave Pix copiada": "Pix key copied",
   "No app do banco: Pix → Pagar com chave → cole a chave.": "In your bank app: Pix → Pay with key → paste the key.",

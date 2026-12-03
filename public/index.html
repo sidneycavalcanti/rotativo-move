@@ -303,6 +303,10 @@ const ICO = {
   vazio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>',
   recarregar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
   abrir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  olho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  olhoX: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  mudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6"/></svg>',
+  som: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28" style="color:#ffffffaa"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
 };
 let cfg = padrao();
@@ -581,21 +585,22 @@ const SOBRA = 24;  // px a mais no iframe, cortados pela moldura: cabe a barra d
 const observador = new ResizeObserver(ents => ents.forEach(en => enquadrar(en.target)));
 
 // conteudo de um slot conforme o tipo: pagina (iframe na tela virtual), imagem ou video
-function preencher(slot, l) {
+// som: false = mudo (padrao; os navegadores so dao autoplay sem som). Com som, o video toca alto e o YouTube recarrega com mute=0.
+function preencher(slot, l, som = false) {
   slot.dataset.zoom = l.zoom || 100;
   if (slot.dataset.url === l.url) return enquadrar(slot.parentElement);
   slot.dataset.url = l.url;
   const tipo = tipoMidia(l.url);
   if (tipo === "imagem") slot.innerHTML = `<img src="${esc(endereco(l.url))}" alt="">`;
   else if (tipo === "video") {
-    slot.innerHTML = `<video src="${esc(endereco(l.url))}" autoplay muted loop playsinline preload="auto"></video>`;
+    slot.innerHTML = `<video src="${esc(endereco(l.url))}" autoplay ${som ? "" : "muted"} loop playsinline preload="auto"></video>`;
     slot.querySelector("video").play().catch(() => {});
   } else {
     // allow: autoplay/tela cheia para players (YouTube) e rede local (Chrome pede permissao para site publico abrir IP da rede).
     // O referrer vai so a origem: o YouTube recusa o embed sem ele (erro 153)
     const f = document.createElement("iframe");
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write; local-network-access; local-network"; f.allowFullscreen = true;
-    f.referrerPolicy = "strict-origin-when-cross-origin"; f.src = paraEmbed(l.url);
+    f.referrerPolicy = "strict-origin-when-cross-origin"; f.src = paraEmbed(l.url).replace(/([?&]mute=)1/, som ? "$10" : "$11");
     const mold = document.createElement("div"); mold.className = "moldura"; mold.appendChild(f);
     slot.replaceChildren(mold);
     // link http numa pagina https: o navegador so mostra se "Conteudo nao seguro" estiver permitido para este site.
@@ -614,36 +619,52 @@ const PAUSA_MAX = 5 * 60 * 1000;  // usando a area (login): rotacao parada; volt
 function criarArea(cell, links) {
   // dois slots: o proximo carrega escondido e entra com fade, sem tela branca na troca
   cell.innerHTML = `<div class="slot"></div><div class="slot"></div><button class="pausa">⏸ Em uso: rotação pausada · clique aqui para voltar</button>
-    <div class="bar"><b></b><span></span><em></em><button data-acao="recarregar" title="Atualizar esta área">${ICO.recarregar}</button><button data-acao="abrir" title="Abrir em nova aba (para fazer login)">${ICO.abrir}</button></div><div class="prog"></div>`;
+    <div class="bar"><b></b><span></span><em></em><button data-acao="ver" title="Mostrar endereço">${ICO.olho}</button><button data-acao="som" title="Ligar o som" class="hidden">${ICO.mudo}</button><button data-acao="recarregar" title="Atualizar esta área">${ICO.recarregar}</button><button data-acao="abrir" title="Abrir em nova aba (para fazer login)">${ICO.abrir}</button></div><div class="prog"></div>`;
   observador.observe(cell);
   const [s1, s2] = cell.querySelectorAll(".slot"), bar = cell.querySelector(".bar"), prog = cell.querySelector(".prog");
   const rodar = links.length > 1;
   let i = -1, atual = s2, timers = [], pausado = false, limite;
+  // endereco escondido na barra (pode ter token/senha e a TV fica a vista de todos); som desligado ate alguem ligar
+  let verUrl = false, som = false;
+  const temSom = l => tipoMidia(l.url) === "video" || ehYoutube(l.url);
+  const mostrarBarra = () => {
+    const l = links[i], bs = bar.querySelector('[data-acao="som"]'), bv = bar.querySelector('[data-acao="ver"]');
+    bar.querySelector("span").textContent = verUrl ? l.url : "••••••••";
+    bv.innerHTML = verUrl ? ICO.olhoX : ICO.olho; bv.title = verUrl ? "Esconder endereço" : "Mostrar endereço";
+    bs.classList.toggle("hidden", !temSom(l)); bs.innerHTML = som ? ICO.som : ICO.mudo; bs.title = som ? "Tirar o som" : "Ligar o som";
+  };
   const limpar = () => { timers.forEach(clearTimeout); timers = []; };
   const agendar = l => {  // barra de progresso, pre-carga 4 s antes e troca
     prog.style.transition = "none"; prog.style.width = "0";
     if (!rodar) return;
     requestAnimationFrame(() => requestAnimationFrame(() => { prog.style.transition = `width ${l.duration}s linear`; prog.style.width = "100%"; }));
-    timers.push(setTimeout(() => preencher(atual === s1 ? s2 : s1, links[(i + 1) % links.length]), Math.max(0, l.duration - 4) * 1000));
+    timers.push(setTimeout(() => preencher(atual === s1 ? s2 : s1, links[(i + 1) % links.length], som), Math.max(0, l.duration - 4) * 1000));
     timers.push(setTimeout(passo, l.duration * 1000));
   };
   const passo = () => {
     i = (i + 1) % links.length;
     const l = links[i], prox = atual === s1 ? s2 : s1, saiu = atual;
-    preencher(prox, l);
+    preencher(prox, l, som);
     const v = prox.querySelector("video"); if (v) { v.currentTime = 0; v.play().catch(() => {}); }  // video sempre do comeco
     prox.classList.add("on"); if (prox !== saiu) saiu.classList.remove("on"); atual = prox;
     // o que saiu de cena e descarregado depois do fade: video escondido nao fica tocando nem gastando CPU
     if (rodar && saiu !== prox) timers.push(setTimeout(() => { if (saiu !== atual) esvaziar(saiu); }, 700));
     bar.querySelector("b").textContent = l.title || (/^midia\//.test(l.url) ? l.url.slice(6).replace(/^\d+-/, "") : new URL(l.url).host);
-    bar.querySelector("span").textContent = l.url;
+    mostrarBarra();
     bar.querySelector("em").textContent = (rodar ? `${i + 1}/${links.length} · ${mostrarTempo(l.duration)}` : "") + ((l.zoom || 100) !== 100 ? ` · zoom ${l.zoom}%` : "");
     agendar(l);
   };
   cell.querySelector(".bar").addEventListener("click", e => {
     const b = e.target.closest("[data-acao]"); if (!b) return;
     if (b.dataset.acao === "abrir") return window.open(endereco(links[i].url), "_blank", "noopener");
-    esvaziar(atual); preencher(atual, links[i]);  // recria a pagina/imagem/video do item atual (o tempo segue contando)
+    if (b.dataset.acao === "ver") { verUrl = !verUrl; return mostrarBarra(); }
+    if (b.dataset.acao === "som") {
+      som = !som; mostrarBarra();
+      const v = atual.querySelector("video");
+      if (v) { v.muted = !som; return v.play().catch(() => {}); }  // video enviado: so liga/desliga, sem recomecar
+      // YouTube: o player embutido nao aceita mudar o mudo de fora; recarrega com mute=0 (o clique libera o autoplay com som)
+    }
+    esvaziar(atual); preencher(atual, links[i], som);  // recria a pagina/imagem/video do item atual (o tempo segue contando)
   });
   // tira o foco do painel desta area: a rotacao volta e a camada que vigia o mouse retorna
   const soltar = () => { if (cell.contains(document.activeElement)) document.activeElement.blur(); $("#display").classList.remove("usando"); area.retomar(); };
